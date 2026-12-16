@@ -52,6 +52,75 @@ extras, and each class or world buff. Consumables come from the COMBATANT_INFO s
 (it lists consumables and item buffs, not class buffs). Class and world buffs are traced from their aura events.
 Buffs are shown and get card bullets (no flask, wrong elixir for the class), but they don't change grades.
 
+### Nights you didn't record: rebuilding a log from Warcraft Logs
+
+```bash
+python3 raidreport/raid_report.py --from-wcl https://forever.warcraftlogs.com/reports/CODE   # grade someone's upload
+python3 scripts/wcl_log.py CODE                       # just write the log (for the fight review, fight history)
+python3 scripts/wcl_log.py CODE --check REAL_LOG      # compare with a real log of the same night, per raider
+```
+
+**The design choice: convert at the boundary.** The raid report, the fight review, the fight history and the coach
+all read `WoWCombatLog*.txt` files, so teaching each one a second input would mean four parsers and four sets of
+bugs. Instead `scripts/wcl_log.py` turns a Warcraft Logs report back into a combat log in the Forever client's own
+line format, Advanced Combat Logging block included. Every reader works on it unchanged. Checking the converter is
+then just a diff: rebuild a night that also has a real log and compare.
+
+```
+forever.warcraftlogs.com API (read-only)                         wcl_log.py                         unchanged readers
+  report: fights, actors, abilities  ──►  events, paged 10,000 at a time  ──►  WoWCombatLog-...-wcl-CODE.txt  ──►  raid_report.py
+                                          cached in ~/.cache/forever-sim/wcl-logs/                               forever_sim.py fight
+                                                                                                                  fight_history.py
+```
+
+How the pieces map:
+
+| Warcraft Logs | Combat log | What has to be right |
+|---|---|---|
+| `damage` (ability 1 = melee, 75 = auto shot, `tick`) | `SWING_` / `RANGE_` / `SPELL_` / `SPELL_PERIODIC_DAMAGE`, `_MISSED` for misses | The game's amount **includes overkill** (Warcraft Logs stops at the target's last hit point). `hitType` gives crit, glancing, crushing, block, partial resist, and the miss kind. |
+| `damage` from Thorns, Retribution Aura... | `DAMAGE_SHIELD` | Warcraft Logs records reactive damage as ordinary damage. |
+| `damage` from Blessing of Sacrifice | `DAMAGE_SPLIT` | This is shared damage, not damage dealt. Counting it would put damage onto the raid that nobody did. |
+| `heal` | `SPELL_HEAL` / `SPELL_PERIODIC_HEAL` | The game's amount is effective healing plus overhealing, with the overhealing as its own field. |
+| `cast` | `SPELL_CAST_SUCCESS` | Warcraft Logs' own melee "casts" are dropped (the game writes none). The advanced block carries power type, power, max and cost, which mana tracking reads. |
+| `apply`/`remove`/`refresh` `buff`/`debuff`(`stack`) | `SPELL_AURA_*`, `BUFF`/`DEBUFF`, stacks | Uptimes and the buffs grid. |
+| `dispel`, `interrupt`, `death`, `resurrect`, `summon`, `resourcechange`, `extraattacks` | the matching `SPELL_*` / `UNIT_DIED` events | Cleansing and utility credit, death recaps, battle resurrections, pet owners. |
+| `combatantinfo` | `COMBATANT_INFO` | Consumables at each pull: flasks, elixirs, food. |
+| `encounterstart` / `encounterend` | `ENCOUNTER_START` / `ENCOUNTER_END` | Pull boundaries, kill or wipe, raid size. |
+
+The rest is filled in so the readers' assumptions hold:
+- **Advanced block.** It goes on the unit Warcraft Logs recorded it on (`resourceActor`).
+- **GUIDs.** Built from game ids: `Player-0-<id>` and `Creature-0-0-0-0-<npc>-<instance>`.
+- **Unit flags.** Raid, party, pet and hostile are set from each fight's friendly players and the actors' pet owners.
+- **Times.** Written in local time, like the game writes them.
+
+**What an upload doesn't have, and what we do about it.**
+- **Buffs cast between pulls.** Warcraft Logs keeps only in-fight events, so the rebuff after a wipe is gone. A buff
+  that comes off without ever having gone on must have been cast between fights. The converter puts it back on at
+  the first quiet moment after that buff's last event.
+  - Tested against a real log, this matches 93% of pull-start buffs.
+  - Putting it back on just before the fight where it comes off matched 82%.
+- **Raiders who leave early.** If someone swaps out after the first boss, their buffs never come off in the uploader's
+  log, so the rule above can't fire. For raiders who left before the last boss pull, a buff most of its usual
+  holders had at a pull (Blessing of Might is only counted among the raiders who get Might) is assumed up for that
+  one pull.
+  - This matches the leaver's own log.
+  - Applied to everyone, it made 9 other buffs wrong, so it is limited to leavers.
+- **Never in an upload:** failed casts ("Out of range", "Not enough energy"), world buffs that never drop, absorb-shield
+  events, real positions and realm ids. Nothing here grades on them.
+
+**Grading only the pulls you were in.** Building a night with a mid-raid swap showed that preparation and early deaths
+were divided by every pull of the night. A raider who left after one boss was "missing food" on seven pulls they
+weren't in. Both now count only the pulls with a `COMBATANT_INFO` line for that raider. This applies to real logs
+too.
+
+**How it was checked.** A night with both a real log and an upload (`--check`) came out like this:
+- Damage, healing, casts and damage taken were identical for every raider.
+- With the same sim ceilings, grades agreed within 1 point. One raider sitting on a tier line flipped tier.
+
+**Cost and access.** The API is read-only, with client credentials from `wcl.py save` (never printed). One report is a
+few dozen API points out of 1,000 an hour. The events are cached, so rebuilds are free. Uploading is only done with
+Warcraft Logs' own uploader; nothing here writes to Warcraft Logs.
+
 Requires `ffmpeg` (render cropping) and Python 3.11+.
 
 ## Live coach
