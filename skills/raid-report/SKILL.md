@@ -131,7 +131,12 @@ Grades ask "how close did you get to your own best?" (design decision, 2026-12-1
    length (cached in `~/.cache/forever-sim/raids/sim-ceilings.json`; ~4 s a sim, ~100 a night). Base = DPS while
    alive as a share of that ceiling, weighted by time alive, pulls where they lived 30 s+. Tiers S 90, A 80, B 70,
    C 60. Simmable: every rogue preset, Ret and Prot paladin, Elemental shaman, Arcane mage, Fury, Arms and Prot
-   warrior. Try one by hand: `spec_sim.py "First Last" "Paladin Retribution" 255`.
+   warrior, and since 2026-12-16 Enhancement shaman, Balance and Feral (cat) druid, Shadow priest, Marksmanship, Beast
+   Mastery and Survival hunter, and Affliction, Demonology and Destruction warlock, so every damage dealer is measured
+   against their own ceiling. Only healers and bear tanks are left without one. Try one by hand:
+   `spec_sim.py "First Last" "Paladin Retribution" 255`.
+   When WoWSims ships a new spec, add it to `SPECS` in `spec_sim.py`; check that `build()` gives it an `encounter`
+   (one without never got its fight length: Prot paladin and Prot warrior ceilings were wrong until 2026-12-16).
 2. **Own potential (healers).** No sim models the damage a raid took (WoWSims' priest healer heals 9 dummies that
    never take damage; Resto druid is stubbed, Resto shaman disabled; checked 2026-12-13). So from the log: share of
    each pull spent casting, less overhealing above 30%, weighted by time alive, same tiers. Mana (lowest point,

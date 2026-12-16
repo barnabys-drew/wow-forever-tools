@@ -5,12 +5,16 @@ rotation, consumables and raid buffs, against a level 63 raid boss for a given f
     spec_sim.py "First Last" Retribution 255      DPS ceiling of that raider as Ret for a 255 s fight
 
 Rogues go through forever_sim.py (their own builds and weapons); this covers the other specs the sim has:
-Retribution and Protection paladin, Elemental shaman, Arcane mage, Fury, Arms and Protection warrior. Healers have
-no sim: the sim has no model of how much healing a raid needed.
+Retribution and Protection paladin, Elemental and Enhancement shaman, Arcane mage, Fury, Arms and Protection warrior,
+Balance and Feral (cat) druid, Shadow priest, every hunter build and every warlock spec (added 2026-12-16). Healers
+and bear tanks have no sim: the sim has no model of how much healing a raid needed, and its bear is untested here.
 
 A spec's own setup (ui/specs/<class>/<spec>/defaults.siml upstream) is flattened into its sections, its gear is
 dropped, and the raider's gear and the fight length are written in. SIML has no overrides (a section twice is an
-error), hence the flattening. Specs with no defaults.siml (mage, warrior) borrow their sections from a donor setup.
+error), hence the flattening. Specs with no defaults.siml (mage, warrior, feral) borrow their sections from a donor
+setup; a hunter build file is laid over the hunter defaults.siml; a warlock preset is a setup saved as JSON, printed to
+.siml by the sim's own CLI. A setup with no encounter (Prot paladin, and so Prot warrior; the warlock presets) gets
+Ret's raid boss, so the fight length is always written in.
 """
 from __future__ import annotations
 
@@ -28,7 +32,8 @@ import forever_sim as fs  # noqa: E402
 
 SPECS_CACHE = fs.CACHE_DIR / "specs"
 SPEC_DIRS = ["paladin/retribution", "paladin/protection", "shaman/elemental", "mage/dps", "warrior/dps",
-             "warrior/protection"]
+             "warrior/protection", "druid/balance", "shaman/enhancement", "priest/dps", "hunter/dps",
+             "druid/feralcat", "warlock/dps"]
 
 # (class, spec as read from the log) -> how to build it
 SPECS = {
@@ -44,6 +49,21 @@ SPECS = {
     ("Warrior", "Arms"): {"dir": "warrior/dps", "spec": "dps_warrior", "apl": "apls/arms.apl.json",
                           "talents": "30303213132215201-55050000002-2", "donor": "paladin/retribution/defaults.siml",
                           "distance": 5},
+    ("Druid", "Balance"): {"dir": "druid/balance", "base": "defaults.siml"},
+    ("Shaman", "Enhancement"): {"dir": "shaman/enhancement", "base": "defaults.siml"},
+    ("Priest", "Shadow"): {"dir": "priest/dps", "base": "defaults.siml"},
+    # a hunter build file holds talents, rotation, pet and consumables, and the sim refuses it alone: it is laid over
+    # the spec's defaults.siml, which carries the raid buffs and encounter
+    ("Hunter", "Marksmanship"): {"dir": "hunter/dps", "base": "defaults.siml", "overlay": "builds/mm.siml"},
+    ("Hunter", "Beast Mastery"): {"dir": "hunter/dps", "base": "defaults.siml", "overlay": "builds/bm.siml"},
+    ("Hunter", "Survival"): {"dir": "hunter/dps", "base": "defaults.siml", "overlay": "builds/sv.siml"},
+    ("Druid", "Feral"): {"dir": "druid/feralcat", "spec": "feral_cat_druid", "apl": "apls/adaptive.apl.siml",
+                          "talents": "050021-53200032123012125001-055", "donor": "paladin/retribution/defaults.siml",
+                          "distance": 5},
+    # warlock presets are whole setups saved from the site as JSON: printed to .siml once, then used as a base
+    ("Warlock", "Affliction"): {"dir": "warlock/dps", "base": "builds/aff_wrack.build.json"},
+    ("Warlock", "Demonology"): {"dir": "warlock/dps", "base": "builds/demo_fire_brand.build.json"},
+    ("Warlock", "Destruction"): {"dir": "warlock/dps", "base": "builds/destro.build.json"},
     ("Warrior", "Protection"): {"dir": "warrior/protection", "spec": "protection_warrior",
                                 "apl": "apls/default.apl.json", "talents": "05-05050005-150531120300001351",
                                 "donor": "paladin/protection/defaults.siml", "distance": 5},
@@ -56,7 +76,7 @@ CLASS_ONLY_CONSUMABLES = re.compile(r"^\s*(mh_imbue|oh_imbue|mh_weapon_imbue|oh_
 def spec_dir() -> Path:
     tag = fs.tools_dir().name
     d = SPECS_CACHE / tag
-    if not (d / "paladin/retribution/defaults.siml").exists():
+    if not all((d / s).is_dir() for s in SPEC_DIRS):
         tree = json.loads(fs.http(f"https://api.github.com/repos/{fs.REPO}/git/trees/{tag}?recursive=1"))
         for t in tree["tree"]:
             p = t["path"]
@@ -69,6 +89,19 @@ def spec_dir() -> Path:
 
 
 HEADER = re.compile(r"^([a-z_]+|group \"[^\"]*\")\s*:(.*)$")
+
+
+def base_siml(data: fs.Data, path: Path) -> Path:
+    """A preset's .siml: the file itself, or for a setup saved as JSON (x.build.json) its printed x.build.siml."""
+    if path.suffix != ".json":
+        return path
+    out = path.with_suffix(".siml")
+    if not out.exists():
+        r = subprocess.run([str(data.cli), "siml", "print", "-kind", "siml", str(path)], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"could not convert {path.name}: {r.stderr.strip()[-300:]}")
+        out.write_text(r.stdout)
+    return out
 
 
 def flatten(path: Path, out: dict | None = None) -> dict:
@@ -117,7 +150,9 @@ def gear_block(data: fs.Data, ch: dict) -> str:
 
 
 def set_length(sections: dict, seconds: float, iterations: int) -> None:
-    enc = sections.get("encounter", "")
+    if "encounter" not in sections:
+        raise ValueError("setup has no encounter: the fight length cannot be set")
+    enc = sections["encounter"]
     enc = re.sub(r"(?m)^(\s*)duration\s+\S+", rf"\g<1>duration {max(20, round(seconds))}", enc)
     enc = re.sub(r"(?m)^(\s*)duration_variation\s+\S+", r"\g<1>duration_variation 0", enc)
     sections["encounter"] = enc
@@ -131,7 +166,26 @@ def build(data: fs.Data, ch: dict, cls: str, spec: str, seconds: float, iteratio
         raise KeyError(f"no sim for {spec} {cls}")
     d = spec_dir() / cfg["dir"]
     if "base" in cfg:
-        f = flatten(d / cfg["base"])
+        f = flatten(base_siml(data, d / cfg["base"]))
+        if "donor" in cfg:  # only the sections the base lacks
+            donor = flatten(spec_dir() / cfg["donor"])
+            for sec in DONOR_SECTIONS:
+                if sec not in f["sections"] and sec in donor["sections"]:
+                    f["sections"][sec] = donor["sections"][sec]
+        if "overlay" in cfg:
+            o = flatten(d / cfg["overlay"])
+            f["talents"] = o["talents"] or f["talents"]
+            f["uses"] = o["uses"] or f["uses"]
+            for sec, text in o["sections"].items():
+                if sec != "settings" or sec not in f["sections"]:
+                    f["sections"][sec] = text
+                    continue
+                # settings merge line by line: the build's pet and rotation lines over the defaults' race etc.
+                rows = {}
+                for line in (f["sections"][sec] + text).splitlines()[1:]:
+                    if line.strip() and not line.startswith("settings"):
+                        rows[line.split()[0]] = line
+                f["sections"][sec] = "settings:\n" + "\n".join(rows.values()) + "\n"
     else:
         donor = flatten(spec_dir() / cfg["donor"])
         f = {"spec": cfg["spec"], "talents": cfg["talents"], "uses": [], "sections": {}}
@@ -157,10 +211,15 @@ def build(data: fs.Data, ch: dict, cls: str, spec: str, seconds: float, iteratio
         # the command-line sim does no damage with a "simple:" rotation (Ret's own defaults sim 0 DPS): use the
         # spec's full rotation file instead
         del f["sections"]["simple"]
-        f["uses"].append(f'use "{d / "apls/default.apl.siml"}"')
+        if not any(".apl.siml" in u for u in f["uses"]):
+            f["uses"].append(f'use "{d / "apls/default.apl.siml"}"')
     if "settings" in f["sections"] and ch.get("race"):
         f["sections"]["settings"] = re.sub(r"(?m)^(\s*)race\s+\S+", rf"\g<1>race {fs.race_word(ch['race'])}",
                                            f["sections"]["settings"])
+    if "encounter" not in f["sections"]:
+        # Prot paladin's defaults (and so Prot warrior, which borrows them) and the warlock setups carry no
+        # encounter: without one the fight length was never set (fixed 2026-12-16). Ret's raid boss stands in.
+        f["sections"]["encounter"] = flatten(spec_dir() / "paladin/retribution/defaults.siml")["sections"]["encounter"]
     if talents:
         f["talents"] = talents
     set_length(f["sections"], seconds, iterations)
@@ -431,8 +490,9 @@ def ceiling_detail(name: str, cls: str, spec: str, seconds: float, iterations: i
                 "Combat": "Combat SS/BS"}.get(spec, spec)
         preset = next((b["talents"] for b in data.presets() if b["name"] == want), None)
     else:
-        preset = SPECS[(cls, spec)].get("talents") or flatten(spec_dir() / SPECS[(cls, spec)]["dir"]
-                                                              / SPECS[(cls, spec)]["base"])["talents"]
+        cfg = SPECS[(cls, spec)]
+        preset = cfg.get("talents") or flatten(base_siml(data, spec_dir() / cfg["dir"]
+                                                         / cfg.get("overlay", cfg["base"])))["talents"]
     talents, tinfo = pick_talents(ch, cls, spec, preset)
     siml = rogue_siml(data, ch, spec, seconds, iterations, talents) if cls == "Rogue" else \
         build(data, ch, cls, spec, seconds, iterations, talents)
@@ -458,7 +518,7 @@ if __name__ == "__main__":
     who, spec_name, secs = sys.argv[1], sys.argv[2], float(sys.argv[3])
     # "Paladin Protection" or "Protection" (the class is then guessed: give it when two classes share the spec)
     first, _, rest = spec_name.partition(" ")
-    cls, spec_name = (first, rest) if first in {"Rogue", "Paladin", "Shaman", "Mage", "Warrior"} and rest \
+    cls, spec_name = (first, rest) if first in {"Rogue", "Paladin", "Shaman", "Mage", "Warrior", "Druid", "Priest", "Hunter", "Warlock"} and rest \
         else ("", spec_name)
     cls = cls or next((c for c, s in SPECS if s == spec_name), "Rogue")
     print(f"{who} as {spec_name} {cls}, {secs:.0f}s: {ceiling(who, cls, spec_name, secs, 1000):.0f} DPS ceiling")
