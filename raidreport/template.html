@@ -91,12 +91,18 @@ const across=p=>{const n=p.nights||[];if(n.length<2)return `<h4>Across nights</h
  g+=`<polyline fill="none" stroke="${CC[p.cls]||'#ffd166'}" stroke-width="2.4" points="${pts.filter(Boolean).map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`;
  n.forEach((x,k)=>{if(!pts[k])return;g+=`<circle cx="${pts[k][0].toFixed(1)}" cy="${pts[k][1].toFixed(1)}" r="4" fill="${T[x.tier]}" stroke="#141119" stroke-width="1.5"/><text x="${pts[k][0].toFixed(1)}" y="${(pts[k][1]-8).toFixed(1)}" class="ax" text-anchor="middle" style="fill:#fff">${x.parse}${u}</text><text x="${X(k).toFixed(1)}" y="${H-6}" class="ax" text-anchor="middle">${esc(x.date.slice(5))} · <tspan style="fill:${T[x.tier]};font-weight:700">${x.tier}</tspan></text>`});
  g+='</svg>';
- const bosses=[...new Set(n.flatMap(x=>Object.keys(x.boss||{})))];
- const last=n[n.length-1];
- const rows=bosses.map(b=>{const vals=n.map(x=>(x.boss||{})[b]);const seen=vals.filter(v=>v!=null),best=Math.max(...seen);
-  return `<tr><td>${esc(b)}</td>${vals.map(v=>`<td class="${v===best&&seen.length>1?'pos':''}">${v==null?'–':v+u}</td>`).join('')}<td>${best}${u}</td></tr>`}).join('');
- return `<h4>Across nights</h4><p class="note">Parse and tier on each night this raider was in the raid. Best parse per boss is in green.</p>${g}`+
-  (rows?`<div class="scroll"><table class="pl"><thead><tr><th>Boss</th>${n.map(x=>`<th>${esc(x.date.slice(5))}</th>`).join('')}<th>Best</th></tr></thead><tbody>${rows}</tbody></table></div>`:'')};
+ const bosses=[...new Set(n.flatMap(x=>Object.keys(x.boss||{}).concat(Object.keys(x.bossw||{}))))];
+ const isW=p.parse_kind==='world';
+ const cell=(s,w)=>s==null&&w==null?'<i class="nw">–</i>':`<span class="wcp">${w==null?'<i class="nw">–</i>':`<b style="color:${wcol(w)}">${w}</b>`}</span>${isW?'':`<span class="spp">${s==null?'–':s+u}</span>`}`;
+ const avg=a=>{const v=a.filter(x=>x!=null);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null};
+ const rows=bosses.map(b=>{const S=n.map(x=>(x.boss||{})[b]),Wd=n.map(x=>(x.bossw||{})[b]);
+  const bs=Math.max(...S.filter(v=>v!=null),-1),bw=Math.max(...Wd.filter(v=>v!=null),-1);
+  return `<tr><td>${esc(b)}</td>${n.map((x,k)=>`<td>${cell(S[k],Wd[k])}</td>`).join('')}<td class="best">${cell(bs<0?null:bs,bw<0?null:bw)}</td></tr>`}).join('');
+ const aS=n.map(x=>avg(bosses.map(b=>(x.boss||{})[b]))),aW=n.map(x=>avg(bosses.map(b=>(x.bossw||{})[b])));
+ const avgRow=`<tr class="avg"><td>Average</td>${n.map((x,k)=>`<td>${cell(aS[k],aW[k])}</td>`).join('')}<td class="best">${cell(avg(aS),avg(aW))}</td></tr>`;
+ const none=n.map((x,k)=>aW[k]==null?esc(x.date.slice(5)):null).filter(Boolean);
+ return `<h4>Across nights</h4><p class="note">Parse and tier on each night this raider was in the raid.</p>${g}`+
+  (rows?`<p class="note xlegend">Each cell: ${isW?'<b>Warcraft Logs world percentile</b>':'<b class="wcp">Warcraft Logs percentile</b> (coloured as on the site; kills only, a dash on a wipe or a missing upload) then <span class="spp">WoWSims potential</span> (damage per second as a share of their own sim ceiling)'}. Best per boss in the last column; the average row is the mean of the bosses shown.${none.length?` No Warcraft Logs data for ${none.join(', ')}.`:''}</p><div class="scroll"><table class="pl across"><thead><tr><th>Boss</th>${n.map(x=>`<th>${esc(x.date.slice(5))}</th>`).join('')}<th>Best</th></tr></thead><tbody>${rows}${avgRow}</tbody></table></div>`:'')};
 $('h1').textContent=D.title;
 $('intro').textContent=D.intro;
 $('facts').innerHTML=D.facts.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');

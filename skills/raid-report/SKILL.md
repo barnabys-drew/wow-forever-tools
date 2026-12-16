@@ -174,9 +174,9 @@ Every build saves a compact record of the night to `~/.cache/forever-sim/raids/h
 `--history PATH` or `$WRS_HISTORY`; use a temp file when testing so the real store stays clean). Keyed by night date
 (a rebuild of the same night overwrites it); inside, `raid_parse` (raid average of sim/casting parses) and `players`
 keyed by full character name (`Name-Realm`), each with `tier, score, parse, kind, world, early, pulls, kills,
-survival, prep, spec, cls, role` and `boss` (best parse per boss). Each card shows a trend beside the parse badge
+survival, prep, spec, cls, role`, `boss` (best sim/casting parse per boss) and `bossw` (best Warcraft Logs world percentile per boss, floored; kills only, so empty for a night with no upload; records from before this field load fine and show a dash). Each card shows a trend beside the parse badge
 ("53% → 61% ▲", vs the raider's last earlier night); the full parse dialog has an "Across nights" sparkline (tier
-dots, parse per night) and a per-boss table with the best marked. The facts row gains "raid parse average (last night
+dots, parse per night) and a per-boss table (in an overflow-x scroll box, so phones are not widened): one row per boss, one column per night plus Best, each cell showing the Warcraft Logs percentile (in WCL colours, a dash on a wipe or a night with no upload) and the WoWSims potential % (share of own sim ceiling) beside it, a legend line above, and an Average row (mean of the bosses shown, per night and overall; the legend names nights with no WCL data). The facts row also shows the raid's Warcraft Logs average, or says the night has no upload. The facts row gains "raid parse average (last night
 X%)" when an earlier night exists. With one night the page shows nothing but a "first night on record" note in the
 dialog. Rebuild each night with its own log; backfill an older night by building it.
 

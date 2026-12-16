@@ -174,3 +174,6 @@ ol.rot{margin:.4em 0 .8em 1.2em;padding:0}
 ol.rot li{margin:.3em 0;line-height:1.4}
 ol.rot li.gap::marker{color:#e8a33d}
 ol.rot b.again{color:#ff7b6b;font-weight:600;font-size:.9em;white-space:nowrap}
+
+table.across td{white-space:nowrap}table.across .wcp{font-weight:700;margin-right:.5em}table.across .spp,.xlegend .spp{color:#9aa4b2}
+table.across .nw{color:#6b7280;font-style:normal}table.across tr.avg td{border-top:2px solid #3a3446;font-weight:600}table.across td.best{background:rgba(255,255,255,.04)}

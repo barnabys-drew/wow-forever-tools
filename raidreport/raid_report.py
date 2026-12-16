@@ -2006,7 +2006,7 @@ def build(args) -> None:
     by_id = {o["full"].replace(" ", "-"): o["full"] for o in people}
     for p in players:
         full_name = by_id[p["id"]]
-        p["nights"] = [{"date": d, **{k: hist[d]["players"][full_name][k] for k in ("tier", "parse", "kind", "world", "boss")}}
+        p["nights"] = [{"date": d, **{k: hist[d]["players"][full_name][k] for k in ("tier", "parse", "kind", "world", "boss", "bossw") if k in hist[d]["players"][full_name]}}
                        for d in dates if full_name in hist[d]["players"]]
     prev_dates = [d for d in dates if d < nkey]
     prev = hist[prev_dates[-1]] if prev_dates else None
@@ -2045,6 +2045,9 @@ def build(args) -> None:
                                      [str(len(zone_bosses)), "bosses pulled"],
                                      [str(sum(o['deaths'] for o in people)), "raider deaths"],
                                      [str(early_n), "early deaths, before the wipe was over"]])
+        + ([[str(round(st.mean(wa))), "Warcraft Logs average (world percentile, kills)"]] if (
+            wa := [o["world_avg"] for o in people if o.get("world_avg") is not None]) else
+           [["–", "Warcraft Logs average: this night has no upload, so no world percentiles"]])
         + ([[f"{cur_avg}%", f"raid parse average (last night {prev['raid_parse']}%, {prev_dates[-1]})"]]
            if prev and prev.get("raid_parse") is not None and (cur_avg := hist[nkey]["raid_parse"]) is not None else []),
         "how": how, "players": players, "killers": notes.get("killers", kl[:10]),
@@ -2082,8 +2085,10 @@ def night_record(people: list, encs: list, n_real: int) -> dict:
     """One compact record per raider for the history store, keyed by full character name."""
     rec = {}
     for o in people:
-        boss = {}
+        boss, bossw = {}, {}
         for u in o["pulls"]:
+            if u.get("world"):
+                bossw[u["boss"]] = max(bossw.get(u["boss"], 0), int(u["world"]["pct"]))
             v = (u.get("sim") or {}).get("pct") if o.get("graded") in ("sim", "self") else None
             if v is None and o.get("graded") == "self":
                 v = (u.get("potential") or {}).get("pct")
@@ -2095,7 +2100,7 @@ def night_record(people: list, encs: list, n_real: int) -> dict:
                           "kind": o.get("graded"), "world": o.get("world_avg"), "early": len(o["early"]),
                           "pulls": len(o["pulls"]), "kills": sum(1 for u in o["pulls"] if u["kill"]),
                           "survival": o.get("survival"), "prep": o.get("prep"), "spec": o["spec"], "cls": o["cls"],
-                          "role": o["role"], "boss": boss, "issues": issues_of(o)}
+                          "role": o["role"], "boss": boss, "bossw": bossw, "issues": issues_of(o)}
     return rec
 
 
