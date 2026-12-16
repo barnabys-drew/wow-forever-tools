@@ -1,0 +1,3 @@
+[{"date":"2026-12-12","raid":"Barrow Deeps","label":"Sat 12 Dec","name":"Four Down in the Barrow","raiders":10,"pulls":15,"parse":66,
+  "bosses":[{"n":"Chillhowl","wipes":1,"kill":true},{"n":"Amethrax","wipes":1,"kill":true},{"n":"Khalith the Dreadspinner","wipes":3,"kill":true},{"n":"Elder Tangleclaw","wipes":0,"kill":true},{"n":"Well of Sorrow","wipes":6,"kill":false}],
+  "top":[{"n":"Example Rogue","t":"B","s":"Subtlety Rogue","img":"Example-Rogue"},{"n":"Example Mage","t":"B","s":"Arcane Mage","img":"Example-Mage"},{"n":"Example Warrior","t":"B","s":"Protection Warrior","img":"Example-Warrior"}]}]

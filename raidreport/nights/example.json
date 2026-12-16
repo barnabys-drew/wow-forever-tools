@@ -1,0 +1,22 @@
+{
+  "title": "Barrow Deeps report card",
+  "intro": "Saturday night, ten raiders, read straight from the combat log. Each tier blends your parse (how close you got to a sim of your own spec in your own gear), how often you stayed alive, and whether you came prepared. Made-up names: this file shows the notes format.",
+  "facts": [["4 / 15", "pulls killed"], ["0 / 6", "Well of Sorrow pulls"], ["43", "early deaths, before the wipe was over"]],
+  "role_text": {"Tank": {"missing": "Not seen: threat, assignments and taunt swaps, and where the boss and adds were held. Treat tank grades as rough."}},
+  "killers": [["Melee from bosses and adds", 36], ["Violent Swell (Well of Sorrow)", 25], ["Ruinous Blight (Khalith add)", 16]],
+  "lessons": [{"title": "Dying early is the cheapest fix", "text": "Early deaths cost more points than anything else tonight: most came in the first minute of Well of Sorrow pulls."}],
+  "players": {
+    "Example Rogue": {
+      "spec": "Subtlety Death Mark",
+      "role_label": "Melee damage",
+      "verdict": "Most damage in the raid and 71% of their own ceiling: 61 to 73% on the kills. Died early only once.",
+      "numbers": [["71%", "of own sim ceiling, whole night"], ["1,877k", "damage, most in raid"], ["1", "early death"]],
+      "good": ["Garrote up about 85% of every fight, Rupture about 75%"],
+      "fix": ["Slice and Dice up only about 25% of the time; a perfect rogue keeps it near 94%", "Preparation never used"]
+    },
+    "Example Healer": {
+      "role_label": "Healer · pug",
+      "verdict": "Cast for 88% of every pull with little overhealing; never cured a poison their class can remove."
+    }
+  }
+}

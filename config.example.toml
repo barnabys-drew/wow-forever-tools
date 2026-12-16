@@ -1,0 +1,33 @@
+# forever_sim.py settings (wow-forever-tools skill)
+region = "us"
+character = "Jane Doe"
+
+# Weapons in your bags. The Armory only sees what is equipped.
+# "Item Name + Enchant Name", or { item = 14576, enchant = 803 }.
+bag_weapons = [
+  "Ebon Hilt of Marduk + Fiery Weapon",
+  "Thrash Blade + Fiery Weapon",
+]
+
+# Baseline weapons for the loot scanner (loot_scan.py and the forever-loot timer).
+# Leave out to use what the Armory shows equipped.
+loot_mh = "Dal'Rend's Sacred Charge + Fiery Weapon"
+loot_oh = "Bonescraper + Fiery Weapon"
+
+# Highest WoW Forever content phase that is live (loot_scan.py ignores items from later phases).
+phase = 1
+
+# Armor owned but not always worn (the Armory only sees what is equipped). For reference; edit by hand.
+# Shadowcraft Tunic 16721, Nightbrace Tunic 12603, Devilsaur Gauntlets 15063, Devilsaur Leggings 15062,
+# Shadow Prowler's Cloak 22269. Missing Shadowcraft pieces: Cap (not worth it), Boots.
+owned_armor = [16721, 12603, 15063, 15062, 22269]
+
+# Builds the daily loot watch sims new items for, each with [main hand, off hand].
+[loot_builds]
+"Subtlety Death Mark" = ["Dal'Rend's Sacred Charge + Fiery Weapon", "Bonescraper + Fiery Weapon"]
+"Combat Venom" = ["Dal'Rend's Sacred Charge + Fiery Weapon", "Bonescraper + Fiery Weapon"]
+"Asn Muti" = ["Bonescraper + Fiery Weapon", "Frightalon + Fiery Weapon"]
+
+# Warcraft Logs user id (the number in your profile URL), so /raid-report finds your uploads exactly.
+# Without it, the report searches the night's Barrow Deeps reports for our raiders (capped, to save API points).
+# wcl_user_id = 123456

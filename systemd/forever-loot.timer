@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for new WoW Forever loot twice a day
+
+[Timer]
+OnCalendar=*-*-* 07,19:40
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

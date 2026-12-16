@@ -1,0 +1,8 @@
+[Unit]
+Description=WoW Forever fight history: read new boss pulls and PvP fights from the combat logs
+
+[Service]
+Type=oneshot
+Nice=15
+ExecStart=/usr/bin/python3 %h/.claude/skills/wow-forever-tools/scripts/fight_history.py
+StandardOutput=null

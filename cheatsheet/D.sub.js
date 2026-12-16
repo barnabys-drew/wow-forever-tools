@@ -1,0 +1,1 @@
+[["Death Mark",23.4,1],["Main-hand swings",13.3,0],["Hemorrhage",13.0,1],["Garrote",11.1,1],["Rupture",10.3,1],["Poisons",8.8,0],["Windfury",7.6,0],["Off-hand swings",7.5,0],["Fiery Weapon",1.6,0],["Ghostly Strike",1.5,0],["Shank",0.7,0]]

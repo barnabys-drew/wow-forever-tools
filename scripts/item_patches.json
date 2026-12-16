@@ -1,0 +1,3758 @@
+{
+ "sources": [
+  {
+   "url": "https://www.wowhead.com/forever/news/over-350-items-buffed-from-onyxia-barrow-deeps-hyjal-summit-in-wow-forever-384226",
+   "date": "2026-12-14",
+   "items": 376
+  }
+ ],
+ "items": {
+  "17064": {
+   "name": "Shard of the Scale",
+   "ilvl": 68,
+   "stats": {
+    "31": 8
+   },
+   "mobStats": {
+    "3": {
+     "5": 33
+    }
+   }
+  },
+  "17067": {
+   "name": "Ancient Cornerstone Grimoire",
+   "ilvl": 70,
+   "stats": {
+    "4": 21,
+    "5": 21
+   }
+  },
+  "17068": {
+   "name": "Deathbringer",
+   "ilvl": 70,
+   "weaponDamageMin": 104,
+   "weaponDamageMax": 195
+  },
+  "17075": {
+   "name": "Vis'kag the Bloodletter",
+   "ilvl": 70,
+   "weaponDamageMin": 93,
+   "weaponDamageMax": 175
+  },
+  "17078": {
+   "name": "Sapphiron Drape",
+   "ilvl": 68,
+   "stats": {
+    "4": 18,
+    "5": 18,
+    "27": 52
+   }
+  },
+  "18202": {
+   "name": "Eskhandar's Left Claw",
+   "ilvl": 70,
+   "weaponDamageMin": 54,
+   "weaponDamageMax": 101,
+   "stats": {
+    "1": 9
+   }
+  },
+  "18203": {
+   "name": "Eskhandar's Right Claw",
+   "ilvl": 70,
+   "weaponDamageMin": 54,
+   "weaponDamageMax": 101
+  },
+  "18204": {
+   "name": "Eskhandar's Pelt",
+   "stats": {
+    "14": 16,
+    "15": 16,
+    "2": 10
+   },
+   "mobStats": {
+    "6": {
+     "14": 15,
+     "15": 15
+    }
+   }
+  },
+  "18205": {
+   "name": "Eskhandar's Collar",
+   "ilvl": 68,
+   "stats": {
+    "14": 22,
+    "15": 22,
+    "2": 12,
+    "25": 0
+   },
+   "mobStats": {
+    "6": {
+     "14": 27,
+     "15": 27
+    }
+   }
+  },
+  "18348": {
+   "name": "Quel'Serrar",
+   "ilvl": 70,
+   "weaponDamageMin": 82,
+   "weaponDamageMax": 124,
+   "stats": {
+    "2": 13
+   }
+  },
+  "18813": {
+   "name": "Ring of Binding",
+   "ilvl": 68,
+   "stats": {
+    "22": 6,
+    "21": 5
+   }
+  },
+  "228162": {
+   "name": "Deceit",
+   "ilvl": 70,
+   "weaponDamageMin": 57,
+   "weaponDamageMax": 107,
+   "stats": {
+    "2": 9
+   }
+  },
+  "228165": {
+   "name": "Dragonslayer's Javelin",
+   "ilvl": 70,
+   "weaponDamageMin": 84,
+   "weaponDamageMax": 157,
+   "stats": {
+    "2": 4
+   },
+   "mobStats": {
+    "3": {
+     "14": 27,
+     "15": 27
+    }
+   }
+  },
+  "228166": {
+   "name": "Key to the Kingdom",
+   "ilvl": 70,
+   "weaponDamageMin": 131,
+   "weaponDamageMax": 198,
+   "stats": {
+    "3": 23,
+    "13": 18,
+    "2": 22,
+    "18": 14,
+    "4": 98,
+    "5": 98
+   }
+  },
+  "273932": {
+   "name": "Spiritcaller Leggings",
+   "stats": {
+    "1": 0,
+    "3": 12,
+    "18": 14
+   }
+  },
+  "273933": {
+   "name": "Spiritcaller Grips",
+   "stats": {
+    "3": 10,
+    "2": 13,
+    "17": 9
+   }
+  },
+  "273934": {
+   "name": "Spiritcaller Spaulders",
+   "stats": {
+    "2": 15,
+    "21": 10,
+    "4": 12,
+    "5": 12
+   }
+  },
+  "273935": {
+   "name": "Spiritcaller Treads",
+   "stats": {
+    "0": 13,
+    "3": 9,
+    "2": 10,
+    "18": 14
+   }
+  },
+  "278202": {
+   "name": "Dreampiercer",
+   "ilvl": 70,
+   "weaponDamageMin": 171,
+   "weaponDamageMax": 258,
+   "weaponSpeed": 3.2,
+   "stats": {
+    "0": 22,
+    "13": 15,
+    "2": 19
+   }
+  },
+  "278204": {
+   "name": "Wildkeeper's Cord",
+   "stats": {
+    "3": 11,
+    "2": 13,
+    "4": 16,
+    "5": 16
+   }
+  },
+  "278207": {
+   "name": "Ironoak Breastplate",
+   "stats": {
+    "2": 37
+   }
+  },
+  "278209": {
+   "name": "Bandalar's Grasp",
+   "ilvl": 70,
+   "weaponDamageMin": 62,
+   "weaponDamageMax": 116,
+   "stats": {
+    "13": 0,
+    "2": 6,
+    "17": 11,
+    "4": 98,
+    "5": 98
+   },
+   "mobStats": {
+    "2": {
+     "5": 26
+    }
+   }
+  },
+  "278210": {
+   "name": "Moonwake Bands",
+   "stats": {
+    "3": 0,
+    "17": 10
+   }
+  },
+  "278211": {
+   "name": "Grovewalker Treads",
+   "stats": {
+    "0": 10,
+    "17": 10
+   }
+  },
+  "278212": {
+   "name": "Mantle of the Greatstag",
+   "stats": {
+    "0": 11,
+    "13": 0,
+    "22": 11
+   }
+  },
+  "278213": {
+   "name": "Stormroot Bindings",
+   "stats": {
+    "3": 7,
+    "13": 6
+   }
+  },
+  "278214": {
+   "name": "Rootbreaker Boots",
+   "stats": {
+    "1": 14,
+    "35": 10
+   }
+  },
+  "278215": {
+   "name": "Drape of the Black Thorn",
+   "stats": {
+    "14": 28,
+    "15": 28,
+    "2": 14
+   }
+  },
+  "278216": {
+   "name": "Bulwark of Lost Seasons",
+   "ilvl": 70,
+   "stats": {
+    "2": 13,
+    "22": 8,
+    "27": 2645
+   }
+  },
+  "278217": {
+   "name": "Wyr'raendor, the Rotcleaver",
+   "ilvl": 70,
+   "weaponDamageMin": 198,
+   "weaponDamageMax": 298,
+   "weaponSpeed": 3.7,
+   "stats": {
+    "0": 29,
+    "2": 24
+   }
+  },
+  "278218": {
+   "name": "Rumination",
+   "ilvl": 70,
+   "weaponDamageMin": 90,
+   "weaponDamageMax": 168,
+   "stats": {
+    "14": 24,
+    "15": 24
+   }
+  },
+  "278219": {
+   "name": "Featherstorm Longbow",
+   "ilvl": 70,
+   "weaponDamageMin": 81,
+   "weaponDamageMax": 152
+  },
+  "278220": {
+   "name": "Stormwraith's Talon",
+   "ilvl": 70,
+   "weaponDamageMin": 75,
+   "weaponDamageMax": 141,
+   "stats": {
+    "2": 11,
+    "21": 11
+   }
+  },
+  "278221": {
+   "name": "Eventide Blade",
+   "ilvl": 70,
+   "weaponDamageMin": 53,
+   "weaponDamageMax": 98,
+   "stats": {
+    "2": 0,
+    "4": 98,
+    "5": 98
+   },
+   "mobStats": {
+    "8": {
+     "5": 26
+    }
+   }
+  },
+  "278222": {
+   "name": "Beastbreaker",
+   "ilvl": 70,
+   "weaponDamageMin": 68,
+   "weaponDamageMax": 128,
+   "mobStats": {
+    "1": {
+     "14": 24,
+     "15": 24
+    }
+   }
+  },
+  "278223": {
+   "name": "Fang of the Forlorn",
+   "ilvl": 70,
+   "weaponDamageMin": 40,
+   "weaponDamageMax": 76,
+   "stats": {
+    "13": 13,
+    "2": 14,
+    "4": 184,
+    "5": 61
+   }
+  },
+  "278224": {
+   "name": "Yjn'raathma, Sword of the Still Wind",
+   "ilvl": 70,
+   "weaponDamageMin": 93,
+   "weaponDamageMax": 175,
+   "stats": {
+    "1": 7,
+    "2": 6,
+    "17": 11
+   }
+  },
+  "278226": {
+   "name": "Wand of Forgotten Wails",
+   "ilvl": 70,
+   "weaponDamageMin": 119,
+   "weaponDamageMax": 223,
+   "stats": {
+    "4": 14,
+    "5": 14
+   }
+  },
+  "278227": {
+   "name": "Dreadmire Hatchet",
+   "ilvl": 70,
+   "weaponDamageMin": 97,
+   "weaponDamageMax": 181,
+   "stats": {
+    "0": 12,
+    "2": 7
+   },
+   "mobStats": {
+    "4": {
+     "14": 42,
+     "15": 42
+    }
+   }
+  },
+  "278228": {
+   "name": "Halberd of Regret",
+   "ilvl": 70,
+   "weaponDamageMin": 128,
+   "weaponDamageMax": 193,
+   "stats": {
+    "0": 17,
+    "2": 31,
+    "22": 11,
+    "36": 13
+   }
+  },
+  "278229": {
+   "name": "Soulrip Staff",
+   "ilvl": 70,
+   "weaponDamageMin": 123,
+   "weaponDamageMax": 186,
+   "stats": {
+    "3": 19,
+    "13": 0,
+    "2": 28,
+    "18": 28,
+    "4": 98,
+    "5": 98
+   }
+  },
+  "278236": {
+   "name": "Robe of Withered Boughs",
+   "stats": {
+    "3": 12,
+    "2": 11,
+    "17": 20
+   }
+  },
+  "278237": {
+   "name": "Mask of Festering Madness",
+   "stats": {
+    "14": 22,
+    "15": 22,
+    "2": 17
+   }
+  },
+  "278238": {
+   "name": "Thornrot Treads",
+   "stats": {
+    "3": 18,
+    "2": 8
+   }
+  },
+  "278247": {
+   "name": "Hood of Twisted Renewal",
+   "stats": {
+    "3": 22,
+    "13": 16,
+    "4": 19,
+    "5": 10
+   }
+  },
+  "278248": {
+   "name": "Leggings of Forgotten Duty",
+   "stats": {
+    "0": 24,
+    "2": 24
+   }
+  },
+  "278250": {
+   "name": "Sporebloom Bracers",
+   "stats": {
+    "3": 7,
+    "2": 10
+   }
+  },
+  "278251": {
+   "name": "Blightbark Hauberk",
+   "stats": {
+    "3": 14,
+    "13": 14,
+    "2": 16,
+    "17": 16
+   }
+  },
+  "278253": {
+   "name": "Fallen Grove Sabatons",
+   "stats": {
+    "3": 12,
+    "2": 16
+   }
+  },
+  "278254": {
+   "name": "Footwraps of the Fallen Watch",
+   "ilvl": 68,
+   "stats": {
+    "3": 14,
+    "13": 12,
+    "2": 14,
+    "27": 72
+   }
+  },
+  "278255": {
+   "name": "Echoesworn Brigandine",
+   "ilvl": 68,
+   "stats": {
+    "3": 27,
+    "13": 20,
+    "2": 18,
+    "27": 205
+   }
+  },
+  "278256": {
+   "name": "Belt of Endless Marches",
+   "ilvl": 68,
+   "stats": {
+    "1": 27,
+    "3": 15,
+    "2": 8,
+    "27": 244
+   }
+  },
+  "278257": {
+   "name": "Spiritbound Wristguards",
+   "ilvl": 68,
+   "stats": {
+    "3": 9,
+    "13": 15,
+    "27": 190
+   }
+  },
+  "278258": {
+   "name": "Greathelm of the Colossus",
+   "ilvl": 68,
+   "stats": {
+    "0": 33,
+    "2": 23,
+    "27": 626
+   }
+  },
+  "278259": {
+   "name": "Phantom Commander Cloak",
+   "ilvl": 68,
+   "stats": {
+    "1": 23,
+    "27": 52
+   }
+  },
+  "278260": {
+   "name": "Wraithfang Knives",
+   "ilvl": 70,
+   "weaponDamageMin": 58,
+   "weaponDamageMax": 109,
+   "stats": {
+    "17": 11
+   }
+  },
+  "278263": {
+   "name": "Spritewing Mantle",
+   "ilvl": 68,
+   "stats": {
+    "3": 26,
+    "2": 11,
+    "4": 21,
+    "5": 10,
+    "27": 78
+   }
+  },
+  "278264": {
+   "name": "Vaelorian's Clutches",
+   "ilvl": 68,
+   "stats": {
+    "0": 10,
+    "2": 11,
+    "27": 128
+   }
+  },
+  "278266": {
+   "name": "Legionstriders",
+   "ilvl": 68,
+   "stats": {
+    "14": 50,
+    "15": 50,
+    "3": 12,
+    "2": 11,
+    "27": 298
+   },
+   "mobStats": {
+    "2": {
+     "14": 36,
+     "15": 36
+    }
+   }
+  },
+  "278267": {
+   "name": "Legguards of the Last Stand",
+   "ilvl": 68,
+   "stats": {
+    "3": 12,
+    "2": 32,
+    "4": 25,
+    "5": 25,
+    "27": 674
+   }
+  },
+  "278268": {
+   "name": "Girdle of Living Granite",
+   "ilvl": 68,
+   "stats": {
+    "4": 27,
+    "5": 13,
+    "27": 433
+   }
+  },
+  "278269": {
+   "name": "Basaltus' Seal",
+   "ilvl": 68,
+   "stats": {
+    "0": 9,
+    "2": 15
+   }
+  },
+  "278270": {
+   "name": "Decayer's Drape",
+   "stats": {
+    "4": 16,
+    "5": 16,
+    "12": 5
+   }
+  },
+  "278271": {
+   "name": "Seed of Unreason",
+   "stats": {
+    "3": 9,
+    "13": 0
+   }
+  },
+  "278272": {
+   "name": "Belt of Restorative Gales",
+   "ilvl": 70,
+   "stats": {
+    "3": 15,
+    "13": 15,
+    "4": 39,
+    "5": 20,
+    "27": 60
+   }
+  },
+  "278273": {
+   "name": "Roostkeeper's Visage",
+   "ilvl": 70,
+   "stats": {
+    "0": 22,
+    "2": 32,
+    "22": 11,
+    "27": 171
+   }
+  },
+  "278274": {
+   "name": "Summitrider Footpads",
+   "ilvl": 70,
+   "stats": {
+    "3": 15,
+    "13": 11,
+    "2": 18,
+    "17": 19,
+    "4": 14,
+    "5": 14,
+    "27": 144
+   }
+  },
+  "278275": {
+   "name": "Cuirass of the Broken Oath",
+   "ilvl": 70,
+   "stats": {
+    "1": 27,
+    "3": 18,
+    "2": 21,
+    "18": 21,
+    "27": 446
+   }
+  },
+  "278277": {
+   "name": "Huntmaster's Gauntlets",
+   "ilvl": 70,
+   "stats": {
+    "1": 0,
+    "0": 23,
+    "3": 12,
+    "2": 16,
+    "21": 11,
+    "4": 13,
+    "5": 13,
+    "27": 495
+   }
+  },
+  "278278": {
+   "name": "Libram of the Wild Sky",
+   "ilvl": 70
+  },
+  "278280": {
+   "name": "Tempestwing Circlet",
+   "ilvl": 70,
+   "stats": {
+    "3": 28,
+    "13": 9,
+    "2": 15,
+    "4": 20,
+    "5": 20,
+    "27": 87
+   }
+  },
+  "278294": {
+   "name": "Dusksong Dungarees",
+   "ilvl": 70,
+   "stats": {
+    "1": 27,
+    "2": 21,
+    "21": 11,
+    "27": 184,
+    "36": 15
+   }
+  },
+  "278295": {
+   "name": "Girdle of Soothing Winds",
+   "ilvl": 70,
+   "stats": {
+    "3": 21,
+    "2": 16,
+    "4": 25,
+    "5": 12,
+    "27": 251
+   }
+  },
+  "278296": {
+   "name": "Aerieguard Breastplate",
+   "ilvl": 70,
+   "stats": {
+    "3": 32,
+    "13": 10,
+    "2": 18,
+    "4": 34,
+    "5": 17,
+    "27": 792
+   }
+  },
+  "278297": {
+   "name": "Thundercrest Pauldrons",
+   "ilvl": 70,
+   "stats": {
+    "1": 11,
+    "0": 25,
+    "2": 17,
+    "22": 8,
+    "17": 0,
+    "21": 11,
+    "27": 594
+   }
+  },
+  "278298": {
+   "name": "Skywarden Pendant",
+   "ilvl": 70,
+   "stats": {
+    "2": 6,
+    "18": 7
+   }
+  },
+  "278300": {
+   "name": "Astral Bindings",
+   "stats": {
+    "14": 0,
+    "15": 0,
+    "0": 10
+   }
+  },
+  "278302": {
+   "name": "Crown of the Crescent Hunt",
+   "stats": {
+    "13": 0,
+    "17": 13
+   }
+  },
+  "278305": {
+   "name": "Wand of Pale Light",
+   "ilvl": 70,
+   "weaponDamageMin": 101,
+   "weaponDamageMax": 189,
+   "stats": {
+    "2": 11,
+    "4": 16,
+    "5": 8
+   }
+  },
+  "278306": {
+   "name": "Moonstep Slippers",
+   "stats": {
+    "3": 14,
+    "2": 17
+   }
+  },
+  "278307": {
+   "name": "Starshaper Vestments",
+   "stats": {
+    "3": 21,
+    "2": 15,
+    "4": 36,
+    "5": 36
+   }
+  },
+  "278308": {
+   "name": "Moonsplitter Cord",
+   "stats": {
+    "3": 13,
+    "17": 10,
+    "12": 0
+   }
+  },
+  "278309": {
+   "name": "Starfall Leggings",
+   "stats": {
+    "3": 12,
+    "2": 15
+   }
+  },
+  "278311": {
+   "name": "Ring of Last Light",
+   "stats": {
+    "0": 12,
+    "17": 8
+   }
+  },
+  "278312": {
+   "name": "Frozen Shoulderpads",
+   "ilvl": 68,
+   "stats": {
+    "3": 22,
+    "8": 27,
+    "27": 78,
+    "34": 10
+   }
+  },
+  "278313": {
+   "name": "Cowl of Winter's Grace",
+   "ilvl": 68,
+   "stats": {
+    "4": 23,
+    "5": 12,
+    "27": 167,
+    "34": 10
+   }
+  },
+  "278314": {
+   "name": "Chain of the Dark Elder",
+   "ilvl": 68,
+   "stats": {
+    "0": 28,
+    "27": 434
+   }
+  },
+  "278315": {
+   "name": "Helm of the Unbreakable",
+   "ilvl": 68,
+   "stats": {
+    "2": 29,
+    "27": 626
+   }
+  },
+  "278316": {
+   "name": "Froststride Sabatons",
+   "ilvl": 68,
+   "stats": {
+    "3": 22,
+    "2": 15,
+    "27": 530
+   }
+  },
+  "278317": {
+   "name": "Shroud of Vitality",
+   "ilvl": 68,
+   "stats": {
+    "13": 15,
+    "4": 25,
+    "27": 52
+   }
+  },
+  "278318": {
+   "name": "Headdress of Enduring Faith",
+   "ilvl": 68,
+   "stats": {
+    "3": 22,
+    "13": 30,
+    "2": 15,
+    "27": 85
+   }
+  },
+  "278319": {
+   "name": "Leggings of the White Summit",
+   "ilvl": 68,
+   "stats": {
+    "2": 28,
+    "17": 13,
+    "27": 179,
+    "34": 10
+   }
+  },
+  "278320": {
+   "name": "Waistband of Ala'ro",
+   "ilvl": 68,
+   "stats": {
+    "2": 19,
+    "27": 244
+   }
+  },
+  "278321": {
+   "name": "Snowdrift Bindings",
+   "ilvl": 68,
+   "stats": {
+    "3": 19,
+    "2": 12,
+    "27": 190
+   }
+  },
+  "278322": {
+   "name": "Bearclaw Bracers",
+   "ilvl": 68,
+   "stats": {
+    "0": 14,
+    "2": 15,
+    "27": 337
+   }
+  },
+  "278323": {
+   "name": "Great Bear's Mark",
+   "ilvl": 68,
+   "stats": {
+    "2": 16
+   }
+  },
+  "278389": {
+   "name": "Wildweave Pants",
+   "ilvl": 70,
+   "stats": {
+    "3": 21,
+    "2": 19,
+    "17": 16,
+    "4": 27,
+    "5": 27,
+    "27": 94
+   }
+  },
+  "278390": {
+   "name": "Godhunter Grips",
+   "ilvl": 70,
+   "stats": {
+    "1": 19,
+    "0": 18,
+    "3": 0,
+    "2": 15,
+    "17": 5,
+    "27": 131
+   },
+   "mobStats": {
+    "1": {
+     "14": 24,
+     "15": 24
+    }
+   }
+  },
+  "278392": {
+   "name": "Grovemender's Cinch",
+   "ilvl": 70,
+   "stats": {
+    "3": 19,
+    "2": 11,
+    "4": 29,
+    "5": 15,
+    "27": 251
+   }
+  },
+  "278393": {
+   "name": "Primeval Beast Girdle",
+   "ilvl": 70,
+   "stats": {
+    "3": 11,
+    "2": 18,
+    "22": 8,
+    "9": 36,
+    "27": 445
+   }
+  },
+  "278394": {
+   "name": "Drake Root Pauldrons",
+   "ilvl": 72,
+   "stats": {
+    "1": 16,
+    "0": 19,
+    "2": 16,
+    "26": 0,
+    "27": 610
+   },
+   "mobStats": {
+    "3": {
+     "14": 39,
+     "15": 39
+    }
+   }
+  },
+  "278395": {
+   "name": "Band of the Bound Wyrm",
+   "ilvl": 72,
+   "stats": {
+    "2": 8,
+    "17": 13,
+    "4": 15,
+    "5": 15
+   },
+   "mobStats": {
+    "2": {
+     "5": 28
+    }
+   }
+  },
+  "278405": {
+   "name": "Despair's End",
+   "ilvl": 70,
+   "stats": {
+    "2": 15
+   }
+  },
+  "278407": {
+   "name": "Gloves of Flourishing Grace",
+   "ilvl": 70,
+   "stats": {
+    "3": 14,
+    "2": 24,
+    "4": 21,
+    "5": 10,
+    "27": 67
+   }
+  },
+  "278408": {
+   "name": "Chaps of Faded Reverie",
+   "ilvl": 72,
+   "stats": {
+    "3": 27,
+    "31": 8,
+    "4": 44,
+    "5": 22,
+    "27": 188
+   }
+  },
+  "278409": {
+   "name": "Ashleaf Treads",
+   "ilvl": 70,
+   "stats": {
+    "0": 16,
+    "2": 26,
+    "22": 8,
+    "17": 12,
+    "27": 144
+   }
+  },
+  "278410": {
+   "name": "Spaulders of the King's Hunt",
+   "ilvl": 70,
+   "stats": {
+    "1": 19,
+    "3": 15,
+    "13": 0,
+    "2": 15,
+    "17": 11,
+    "27": 335
+   },
+   "mobStats": {
+    "1": {
+     "14": 30,
+     "15": 30
+    }
+   }
+  },
+  "278411": {
+   "name": "Legplates of Predatory Instinct",
+   "ilvl": 70,
+   "stats": {
+    "0": 24,
+    "3": 16,
+    "2": 22,
+    "17": 15,
+    "27": 693
+   }
+  },
+  "278412": {
+   "name": "Cloak of the Unerring",
+   "ilvl": 70,
+   "stats": {
+    "0": 16,
+    "27": 54
+   }
+  },
+  "278413": {
+   "name": "Mirewoven Mitts",
+   "stats": {
+    "2": 12,
+    "17": 12
+   }
+  },
+  "278414": {
+   "name": "Miststalker Leggings",
+   "stats": {
+    "3": 12,
+    "18": 28
+   }
+  },
+  "278416": {
+   "name": "Belt of Faded Steps",
+   "stats": {
+    "0": 18,
+    "2": 14
+   }
+  },
+  "278417": {
+   "name": "Helm of the Murkwatch",
+   "stats": {
+    "13": 10,
+    "17": 12
+   }
+  },
+  "278420": {
+   "name": "Robe of Unseen Whispers",
+   "stats": {
+    "2": 18,
+    "4": 34,
+    "5": 17
+   }
+  },
+  "278421": {
+   "name": "Spaulders of Lost Paths",
+   "stats": {
+    "25": 0
+   },
+   "mobStats": {
+    "4": {
+     "14": 36,
+     "15": 36
+    }
+   }
+  },
+  "278422": {
+   "name": "Gloomhide Chestguard",
+   "stats": {
+    "3": 21,
+    "13": 15,
+    "4": 45,
+    "5": 23
+   }
+  },
+  "278425": {
+   "name": "Patient Terror Pauldrons",
+   "stats": {
+    "3": 16,
+    "13": 0,
+    "18": 14
+   }
+  },
+  "278427": {
+   "name": "Worldspine Maul",
+   "ilvl": 70,
+   "weaponDamageMin": 187,
+   "weaponDamageMax": 282,
+   "stats": {
+    "0": 22,
+    "2": 32,
+    "4": 20,
+    "5": 20
+   }
+  },
+  "278428": {
+   "name": "Cincture of Possession",
+   "ilvl": 68,
+   "stats": {
+    "3": 16,
+    "2": 6,
+    "4": 15,
+    "5": 15,
+    "27": 59
+   }
+  },
+  "278429": {
+   "name": "Dreambound Husk",
+   "ilvl": 72,
+   "stats": {
+    "1": 13,
+    "0": 33,
+    "2": 21,
+    "22": 12,
+    "27": 215
+   }
+  },
+  "278430": {
+   "name": "Rothide Handguards",
+   "ilvl": 68,
+   "stats": {
+    "2": 19,
+    "27": 128
+   }
+  },
+  "278431": {
+   "name": "Pauldrons of the Hollow God",
+   "ilvl": 68,
+   "stats": {
+    "3": 22,
+    "2": 10,
+    "4": 18,
+    "5": 18,
+    "27": 326
+   }
+  },
+  "278432": {
+   "name": "Helm of the Empty Vessel",
+   "ilvl": 68,
+   "stats": {
+    "1": 0,
+    "21": 12,
+    "27": 626
+   }
+  },
+  "278433": {
+   "name": "Loop of Lingering Echoes",
+   "ilvl": 68,
+   "stats": {
+    "3": 9,
+    "14": 38,
+    "15": 38
+   }
+  },
+  "278434": {
+   "name": "Specterskin Bracers",
+   "ilvl": 68,
+   "stats": {
+    "3": 10,
+    "13": 6,
+    "27": 46
+   }
+  },
+  "278435": {
+   "name": "Bands of the Abyss",
+   "ilvl": 68,
+   "stats": {
+    "1": 17,
+    "2": 8,
+    "27": 90
+   },
+   "mobStats": {
+    "8": {
+     "14": 39,
+     "15": 39
+    }
+   }
+  },
+  "278436": {
+   "name": "Leggings of Borrowed Flesh",
+   "ilvl": 68,
+   "stats": {
+    "15": 24,
+    "1": 32,
+    "13": 0,
+    "27": 380
+   }
+  },
+  "278438": {
+   "name": "Soulwake Gauntlets",
+   "ilvl": 68,
+   "stats": {
+    "3": 9,
+    "13": 14,
+    "2": 19,
+    "27": 271
+   }
+  },
+  "278439": {
+   "name": "Monolith Sabatons",
+   "ilvl": 68,
+   "stats": {
+    "0": 17,
+    "17": 10,
+    "27": 530
+   }
+  },
+  "278440": {
+   "name": "Totem of The Undergrove",
+   "ilvl": 68
+  },
+  "278441": {
+   "name": "Dreamless Sky Epaulets",
+   "ilvl": 72,
+   "stats": {
+    "3": 19,
+    "2": 11,
+    "17": 14,
+    "4": 21,
+    "5": 21,
+    "27": 83
+   }
+  },
+  "278442": {
+   "name": "Sunken Spaulders",
+   "ilvl": 68,
+   "stats": {
+    "3": 22,
+    "13": 0,
+    "27": 154
+   }
+  },
+  "278443": {
+   "name": "Leggings of Ancient Council",
+   "ilvl": 70,
+   "stats": {
+    "3": 15,
+    "2": 19,
+    "4": 30,
+    "5": 30,
+    "27": 390
+   }
+  },
+  "278444": {
+   "name": "Boots of Emerald Lightning",
+   "ilvl": 72,
+   "stats": {
+    "1": 22,
+    "3": 19,
+    "2": 11,
+    "17": 12,
+    "27": 315
+   }
+  },
+  "278445": {
+   "name": "Vambraces of Bound Spirit",
+   "ilvl": 70,
+   "stats": {
+    "2": 19,
+    "27": 346
+   }
+  },
+  "278446": {
+   "name": "Cloak of the Verdant Conclave",
+   "ilvl": 70,
+   "stats": {
+    "2": 10,
+    "21": 16,
+    "27": 54
+   }
+  },
+  "278447": {
+   "name": "Sacred Glade Talwar",
+   "ilvl": 70,
+   "weaponDamageMin": 79,
+   "weaponDamageMax": 148,
+   "stats": {
+    "0": 10
+   }
+  },
+  "278448": {
+   "name": "Lucid Slumber Leggings",
+   "ilvl": 72,
+   "stats": {
+    "3": 18,
+    "13": 19,
+    "2": 17,
+    "4": 43,
+    "5": 21,
+    "27": 97
+   }
+  },
+  "278449": {
+   "name": "Tunic of the Restless",
+   "ilvl": 70,
+   "stats": {
+    "1": 31,
+    "2": 20,
+    "17": 13,
+    "27": 210,
+    "36": 10
+   },
+   "mobStats": {
+    "8": {
+     "14": 39,
+     "15": 39
+    }
+   }
+  },
+  "278450": {
+   "name": "Phantomspeaker Mask",
+   "ilvl": 70,
+   "stats": {
+    "3": 24,
+    "13": 15,
+    "2": 19,
+    "18": 14,
+    "4": 23,
+    "5": 12,
+    "27": 362
+   }
+  },
+  "278451": {
+   "name": "Crown of Vigilance",
+   "ilvl": 70,
+   "stats": {
+    "3": 30,
+    "13": 0,
+    "2": 20,
+    "18": 14,
+    "4": 27,
+    "5": 13,
+    "27": 643
+   }
+  },
+  "278452": {
+   "name": "Warplate of Burden",
+   "ilvl": 72,
+   "stats": {
+    "1": 22,
+    "0": 39,
+    "13": 0,
+    "27": 814
+   }
+  },
+  "278453": {
+   "name": "Whisperchain Amulet",
+   "ilvl": 70,
+   "stats": {
+    "2": 13,
+    "4": 16,
+    "5": 8,
+    "36": 10
+   }
+  },
+  "278454": {
+   "name": "Astralthorn Dagger",
+   "ilvl": 70,
+   "weaponDamageMin": 40,
+   "weaponDamageMax": 76,
+   "stats": {
+    "4": 98,
+    "5": 98,
+    "12": 3
+   },
+   "mobStats": {
+    "4": {
+     "5": 28
+    }
+   }
+  },
+  "278455": {
+   "name": "Footwraps of Serenity",
+   "ilvl": 70,
+   "stats": {
+    "3": 11,
+    "13": 18,
+    "2": 18,
+    "4": 19,
+    "5": 10,
+    "27": 74
+   }
+  },
+  "278456": {
+   "name": "Rootbinder's Boots",
+   "ilvl": 70,
+   "stats": {
+    "3": 11,
+    "13": 0,
+    "2": 21,
+    "4": 16,
+    "5": 8,
+    "27": 144
+   }
+  },
+  "278457": {
+   "name": "Starsong Circlet",
+   "ilvl": 70,
+   "stats": {
+    "3": 13,
+    "2": 21,
+    "17": 18,
+    "4": 29,
+    "5": 29,
+    "27": 171
+   }
+  },
+  "278458": {
+   "name": "Bracers of Natural Order",
+   "ilvl": 70,
+   "stats": {
+    "1": 0,
+    "0": 16,
+    "4": 9,
+    "5": 9,
+    "27": 195
+   }
+  },
+  "278459": {
+   "name": "Direclaw Greaves",
+   "ilvl": 70,
+   "stats": {
+    "0": 25,
+    "9": 23,
+    "27": 544
+   }
+  },
+  "278460": {
+   "name": "Idol of the Wild Court",
+   "ilvl": 70
+  },
+  "278461": {
+   "name": "Secare'alas, Edge of Shattering Skies",
+   "ilvl": 70,
+   "weaponDamageMin": 57,
+   "weaponDamageMax": 107,
+   "stats": {
+    "17": 13
+   }
+  },
+  "278463": {
+   "name": "Shriekstep Slippers",
+   "ilvl": 70,
+   "stats": {
+    "3": 19,
+    "13": 0,
+    "17": 13,
+    "11": 36,
+    "27": 74
+   }
+  },
+  "278464": {
+   "name": "Gloves of Bitter Service",
+   "ilvl": 72,
+   "stats": {
+    "0": 19,
+    "13": 0,
+    "2": 15,
+    "22": 10,
+    "17": 11,
+    "21": 8,
+    "27": 134
+   }
+  },
+  "278473": {
+   "name": "Sky-Shorn Bracers",
+   "ilvl": 72,
+   "stats": {
+    "1": 15,
+    "3": 13,
+    "2": 5,
+    "27": 201
+   },
+   "mobStats": {
+    "3": {
+     "14": 39,
+     "15": 39
+    }
+   }
+  },
+  "278474": {
+   "name": "Legplates of Mourning",
+   "ilvl": 70,
+   "stats": {
+    "3": 26,
+    "2": 15,
+    "4": 27,
+    "5": 13,
+    "27": 693
+   }
+  },
+  "278475": {
+   "name": "Gorget of Remorse",
+   "ilvl": 72,
+   "stats": {
+    "0": 17,
+    "13": 0,
+    "2": 14,
+    "21": 11
+   }
+  },
+  "278476": {
+   "name": "Bark of the Scale",
+   "ilvl": 72,
+   "stats": {
+    "39": 0,
+    "35": 15
+   },
+   "mobStats": {
+    "3": {
+     "5": 33
+    }
+   }
+  },
+  "278477": {
+   "name": "Sorlandris, Branch of a Thousand Shapes",
+   "ilvl": 70,
+   "weaponDamageMin": 145,
+   "weaponDamageMax": 218,
+   "stats": {
+    "1": 25,
+    "0": 17,
+    "3": 16,
+    "2": 19
+   }
+  },
+  "278478": {
+   "name": "Temerabor, Greatsword of Reckoning",
+   "ilvl": 70,
+   "weaponDamageMin": 187,
+   "weaponDamageMax": 282,
+   "weaponSpeed": 3.5,
+   "stats": {
+    "1": 9,
+    "0": 31,
+    "2": 20
+   },
+   "mobStats": {
+    "6": {
+     "14": 60,
+     "15": 60
+    }
+   }
+  },
+  "278480": {
+   "name": "Foreststalker Treads",
+   "ilvl": 68,
+   "stats": {
+    "1": 21,
+    "2": 19,
+    "27": 141
+   }
+  },
+  "278481": {
+   "name": "Final Bloom Spaulders",
+   "ilvl": 72,
+   "stats": {
+    "3": 20,
+    "2": 0,
+    "4": 37,
+    "27": 344
+   }
+  },
+  "278486": {
+   "name": "Mortal King Legguards",
+   "ilvl": 72,
+   "stats": {
+    "1": 16,
+    "0": 26,
+    "2": 19,
+    "21": 13,
+    "27": 712
+   }
+  },
+  "278487": {
+   "name": "Wild God's Favor",
+   "ilvl": 72,
+   "mobStats": {
+    "1": {
+     "14": 90,
+     "15": 90
+    }
+   }
+  },
+  "278488": {
+   "name": "Thaloruun, Crown of the Wild King",
+   "stats": {
+    "1": 20,
+    "2": 15
+   }
+  },
+  "278495": {
+   "name": "King's Covenant",
+   "ilvl": 72,
+   "stats": {
+    "3": 6,
+    "17": 11,
+    "4": 27,
+    "5": 27
+   }
+  },
+  "278496": {
+   "name": "Starbreaker Gauntlets",
+   "stats": {
+    "3": 15,
+    "2": 10
+   }
+  },
+  "278497": {
+   "name": "Cord of Ancient Burden",
+   "stats": {
+    "1": 26,
+    "2": 15
+   }
+  },
+  "278498": {
+   "name": "Astraea's Promise",
+   "stats": {
+    "3": 11,
+    "13": 14
+   }
+  },
+  "278499": {
+   "name": "Kindred Bands",
+   "stats": {
+    "3": 11,
+    "17": 10
+   }
+  },
+  "278500": {
+   "name": "Convergence Plate",
+   "stats": {
+    "1": 0,
+    "21": 12
+   }
+  },
+  "278502": {
+   "name": "Stillwind's Bindings",
+   "stats": {
+    "1": 15,
+    "2": 11
+   }
+  },
+  "278503": {
+   "name": "Boots of Hidden Tracks",
+   "stats": {
+    "1": 30,
+    "2": 12
+   }
+  },
+  "278504": {
+   "name": "Gharalis' Nightmare",
+   "mobStats": {
+    "8": {
+     "14": 51,
+     "15": 51,
+     "5": 30
+    }
+   }
+  },
+  "278506": {
+   "name": "Ring of Root and Star",
+   "stats": {
+    "1": 0,
+    "0": 7,
+    "21": 11
+   }
+  },
+  "278509": {
+   "name": "Vest of the Lightless Sky",
+   "stats": {
+    "2": 15,
+    "17": 10,
+    "18": 21
+   }
+  },
+  "278510": {
+   "name": "Thunderwake Handguards",
+   "stats": {
+    "3": 10,
+    "17": 14
+   }
+  },
+  "278511": {
+   "name": "Kaldorei Resistance Leggings",
+   "stats": {
+    "1": 10,
+    "2": 22
+   },
+   "mobStats": {
+    "2": {
+     "14": 45,
+     "15": 45
+    }
+   }
+  },
+  "278520": {
+   "name": "Moonscribe Trousers",
+   "ilvl": 68,
+   "stats": {
+    "3": 32,
+    "13": 0,
+    "17": 10,
+    "27": 92
+   }
+  },
+  "278522": {
+   "name": "Footpads of the Sisterhood",
+   "ilvl": 70,
+   "stats": {
+    "3": 12,
+    "13": 16,
+    "2": 16,
+    "4": 32,
+    "5": 16,
+    "27": 144
+   }
+  },
+  "278524": {
+   "name": "Moon Guard Warhelm",
+   "stats": {
+    "18": 7
+   },
+   "mobStats": {
+    "2": {
+     "14": 63,
+     "15": 63
+    }
+   }
+  },
+  "278526": {
+   "name": "Pauldrons of Zin-Azshari",
+   "ilvl": 68,
+   "stats": {
+    "0": 17,
+    "21": 10,
+    "27": 578
+   }
+  },
+  "278537": {
+   "name": "Great-Horn Gauntlets",
+   "ilvl": 70,
+   "stats": {
+    "0": 22,
+    "2": 15,
+    "17": 11,
+    "18": 14,
+    "27": 495
+   },
+   "mobStats": {
+    "1": {
+     "14": 27,
+     "15": 27
+    }
+   }
+  },
+  "278539": {
+   "name": "Astral Veil",
+   "ilvl": 68,
+   "stats": {
+    "4": 19,
+    "5": 19,
+    "27": 52
+   }
+  },
+  "278540": {
+   "name": "Starlight Throwing Knives",
+   "ilvl": 70,
+   "weaponDamageMin": 52,
+   "weaponDamageMax": 97,
+   "stats": {
+    "0": 10
+   }
+  },
+  "278541": {
+   "name": "Vest of Unshackled Beasts",
+   "ilvl": 68,
+   "stats": {
+    "3": 23,
+    "2": 13,
+    "4": 30,
+    "5": 30,
+    "27": 105
+   },
+   "mobStats": {
+    "6": {
+     "5": 21
+    }
+   }
+  },
+  "278542": {
+   "name": "Dreamsap Wristguards",
+   "ilvl": 68,
+   "stats": {
+    "27": 90
+   }
+  },
+  "278544": {
+   "name": "Wildfang Chainmail",
+   "ilvl": 68,
+   "stats": {
+    "2": 16,
+    "27": 434
+   },
+   "mobStats": {
+    "1": {
+     "14": 45,
+     "15": 45
+    }
+   }
+  },
+  "278545": {
+   "name": "Dawnbloom Bracers",
+   "ilvl": 68,
+   "stats": {
+    "3": 17,
+    "27": 337
+   }
+  },
+  "278546": {
+   "name": "Shockseed Amulet",
+   "ilvl": 70,
+   "stats": {
+    "3": 0,
+    "4": 15,
+    "5": 15
+   }
+  },
+  "278547": {
+   "name": "Nighthunt Signet",
+   "ilvl": 70,
+   "stats": {
+    "3": 8,
+    "4": 14,
+    "5": 14,
+    "12": 0
+   }
+  },
+  "278548": {
+   "name": "Sash of the Broodmother",
+   "ilvl": 68,
+   "stats": {
+    "3": 10,
+    "13": 10,
+    "4": 29,
+    "5": 15,
+    "27": 59
+   }
+  },
+  "278549": {
+   "name": "Bracers of Royal Authority",
+   "ilvl": 68,
+   "stats": {
+    "0": 23,
+    "13": 0,
+    "17": 5,
+    "27": 337
+   }
+  },
+  "278550": {
+   "name": "Regent's Veil",
+   "ilvl": 68,
+   "stats": {
+    "2": 21,
+    "17": 10,
+    "39": 0,
+    "27": 52
+   }
+  },
+  "278551": {
+   "name": "Matron's Call",
+   "ilvl": 70,
+   "weaponDamageMin": 55,
+   "weaponDamageMax": 103,
+   "stats": {
+    "3": 5,
+    "13": 11,
+    "2": 9,
+    "4": 184,
+    "5": 61
+   }
+  },
+  "278552": {
+   "name": "Grips of Influence",
+   "ilvl": 68,
+   "stats": {
+    "2": 8,
+    "4": 18,
+    "5": 18,
+    "27": 128
+   }
+  },
+  "278553": {
+   "name": "Prestor's Stride",
+   "ilvl": 68,
+   "stats": {
+    "1": 26,
+    "17": 10,
+    "27": 380,
+    "33": 10
+   }
+  },
+  "278555": {
+   "name": "Deepscar Knucklebreaker",
+   "ilvl": 70,
+   "weaponDamageMin": 97,
+   "weaponDamageMax": 181,
+   "stats": {
+    "2": 5
+   },
+   "mobStats": {
+    "6": {
+     "14": 42,
+     "15": 42
+    }
+   }
+  },
+  "278607": {
+   "name": "Auroral Epaulets",
+   "stats": {
+    "3": 10,
+    "17": 21
+   }
+  },
+  "278614": {
+   "name": "Strataspike",
+   "ilvl": 70,
+   "weaponDamageMin": 193,
+   "weaponDamageMax": 290,
+   "stats": {
+    "1": 25,
+    "3": 24,
+    "2": 14
+   },
+   "mobStats": {
+    "5": {
+     "14": 42,
+     "15": 42
+    }
+   }
+  },
+  "278615": {
+   "name": "Crown of the Hollow Queen",
+   "stats": {
+    "2": 19,
+    "17": 10
+   }
+  },
+  "278616": {
+   "name": "Winterhide Cinch",
+   "stats": {
+    "1": 0,
+    "0": 13,
+    "18": 14
+   }
+  },
+  "278657": {
+   "name": "Deepwell Armguards",
+   "stats": {
+    "19": 10,
+    "31": 0
+   }
+  },
+  "278658": {
+   "name": "Crystalline Rampart",
+   "ilvl": 70,
+   "stats": {
+    "2": 11,
+    "17": 10,
+    "4": 19,
+    "5": 19,
+    "27": 2645
+   }
+  },
+  "278659": {
+   "name": "Webwoven Sash",
+   "ilvl": 68,
+   "stats": {
+    "3": 16,
+    "13": 0,
+    "27": 59
+   },
+   "mobStats": {
+    "1": {
+     "5": 28
+    }
+   }
+  },
+  "278660": {
+   "name": "Twin Fang Mantle",
+   "ilvl": 68,
+   "stats": {
+    "0": 19,
+    "2": 16,
+    "27": 154
+   }
+  },
+  "278661": {
+   "name": "Hexcalibur",
+   "ilvl": 70,
+   "weaponDamageMin": 182,
+   "weaponDamageMax": 274,
+   "weaponSpeed": 3.4,
+   "stats": {
+    "0": 28,
+    "3": 16,
+    "2": 20,
+    "9": 13
+   }
+  },
+  "278662": {
+   "name": "Garb of Endless Gleam",
+   "stats": {
+    "3": 12,
+    "13": 0,
+    "32": 18
+   }
+  },
+  "278663": {
+   "name": "Cabochon-Stitched Leggings",
+   "stats": {
+    "3": 13,
+    "4": 28,
+    "5": 28
+   }
+  },
+  "278664": {
+   "name": "Gallowsbough",
+   "ilvl": 70,
+   "weaponDamageMin": 131,
+   "weaponDamageMax": 198,
+   "stats": {
+    "3": 32,
+    "13": 0,
+    "2": 24,
+    "18": 21,
+    "4": 184,
+    "5": 61
+   }
+  },
+  "278666": {
+   "name": "Crystalstring Hornbow",
+   "ilvl": 70,
+   "weaponDamageMin": 76,
+   "weaponDamageMax": 141,
+   "stats": {
+    "17": 11
+   }
+  },
+  "278667": {
+   "name": "Sorrow's Reflection",
+   "ilvl": 70,
+   "weaponDamageMin": 107,
+   "weaponDamageMax": 201,
+   "stats": {
+    "4": 16,
+    "5": 8
+   }
+  },
+  "278668": {
+   "name": "The Tangleclaw",
+   "ilvl": 70,
+   "weaponDamageMin": 57,
+   "weaponDamageMax": 107,
+   "stats": {
+    "2": 8,
+    "4": 98,
+    "5": 98
+   },
+   "mobStats": {
+    "1": {
+     "5": 19
+    }
+   }
+  },
+  "278669": {
+   "name": "Blackmaw Chopper",
+   "ilvl": 70,
+   "weaponDamageMin": 177,
+   "weaponDamageMax": 266,
+   "weaponSpeed": 3.3,
+   "stats": {
+    "1": 32,
+    "3": 15,
+    "2": 23,
+    "17": 15
+   }
+  },
+  "278918": {
+   "name": "Gemcutter's Grips",
+   "stats": {
+    "2": 12
+   },
+   "mobStats": {
+    "4": {
+     "14": 33,
+     "15": 33
+    }
+   }
+  },
+  "278919": {
+   "name": "Pulsewalker Boots",
+   "stats": {
+    "2": 12
+   },
+   "mobStats": {
+    "4": {
+     "14": 39,
+     "15": 39
+    }
+   }
+  },
+  "278920": {
+   "name": "Talusguard Legplates",
+   "stats": {
+    "2": 20
+   }
+  },
+  "278921": {
+   "name": "Ring of Violet Diamonds",
+   "stats": {
+    "0": 11,
+    "3": 10
+   }
+  },
+  "278927": {
+   "name": "Purified Loop",
+   "ilvl": 68,
+   "stats": {
+    "9": 23
+   }
+  },
+  "278928": {
+   "name": "Manaflow Bracers",
+   "ilvl": 68,
+   "stats": {
+    "2": 8,
+    "31": 4,
+    "8": 21,
+    "27": 46
+   }
+  },
+  "278929": {
+   "name": "Moonmist Mask",
+   "ilvl": 68,
+   "stats": {
+    "3": 28,
+    "13": 19,
+    "27": 167
+   }
+  },
+  "278930": {
+   "name": "Stillwater Striders",
+   "ilvl": 68,
+   "stats": {
+    "1": 26,
+    "27": 141
+   }
+  },
+  "278931": {
+   "name": "Breastplate of the Drowned Moon",
+   "ilvl": 68,
+   "stats": {
+    "2": 12,
+    "18": 21,
+    "27": 434
+   }
+  },
+  "278932": {
+   "name": "Undertow Legplates",
+   "ilvl": 68,
+   "stats": {
+    "0": 28,
+    "27": 674
+   }
+  },
+  "278933": {
+   "name": "Riptide Pendant",
+   "ilvl": 68,
+   "stats": {
+    "0": 17,
+    "34": 7
+   }
+  },
+  "278934": {
+   "name": "Dreadspun Legwraps",
+   "ilvl": 68,
+   "stats": {
+    "3": 10,
+    "13": 0,
+    "17": 15,
+    "27": 92
+   }
+  },
+  "278935": {
+   "name": "Scarletfang Vest",
+   "ilvl": 68,
+   "stats": {
+    "1": 38,
+    "21": 11,
+    "12": 0,
+    "27": 205
+   }
+  },
+  "278936": {
+   "name": "Mask of the Dreadmother",
+   "ilvl": 68,
+   "stats": {
+    "2": 28,
+    "27": 167
+   }
+  },
+  "278938": {
+   "name": "Venomclasp Gauntlets",
+   "ilvl": 68,
+   "stats": {
+    "2": 19,
+    "4": 22,
+    "5": 11,
+    "27": 482
+   }
+  },
+  "278939": {
+   "name": "The Hanging Thread",
+   "ilvl": 68,
+   "stats": {
+    "2": 10,
+    "36": 15
+   }
+  },
+  "278942": {
+   "name": "Gravesilk Mantle",
+   "ilvl": 68,
+   "stats": {
+    "2": 21,
+    "27": 326
+   }
+  },
+  "278959": {
+   "name": "Skyhowl Spaulder",
+   "stats": {
+    "3": 11,
+    "17": 10
+   }
+  },
+  "278960": {
+   "name": "Crown of the Blackmaw",
+   "stats": {
+    "26": 0
+   }
+  },
+  "278961": {
+   "name": "Earthshaker Sabatons",
+   "stats": {
+    "21": 13,
+    "33": 0,
+    "35": 10
+   },
+   "mobStats": {
+    "1": {
+     "14": 60,
+     "15": 60
+    }
+   }
+  },
+  "278962": {
+   "name": "Omenfur Pelt",
+   "stats": {
+    "2": 10,
+    "17": 13
+   }
+  },
+  "279024": {
+   "name": "Corrupted Chestguard of the Warden",
+   "ilvl": 72
+  },
+  "279025": {
+   "name": "Corrupted Chestguard of the Sentinel",
+   "ilvl": 72
+  },
+  "279026": {
+   "name": "Corrupted Chestguard of the Harbinger",
+   "ilvl": 72
+  },
+  "279028": {
+   "name": "Corrupted Pauldrons of the Warden",
+   "ilvl": 70
+  },
+  "279029": {
+   "name": "Corrupted Pauldrons of the Sentinel",
+   "ilvl": 70
+  },
+  "279030": {
+   "name": "Corrupted Pauldrons of the Harbinger",
+   "ilvl": 70
+  },
+  "279031": {
+   "name": "Corrupted Helm of the Warden",
+   "ilvl": 68
+  },
+  "279032": {
+   "name": "Corrupted Helm of the Sentinel",
+   "ilvl": 68
+  },
+  "279033": {
+   "name": "Corrupted Helm of the Harbinger",
+   "ilvl": 68
+  },
+  "279034": {
+   "name": "Corrupted Gloves of the Warden",
+   "ilvl": 70
+  },
+  "279035": {
+   "name": "Corrupted Gloves of the Sentinel",
+   "ilvl": 70
+  },
+  "279036": {
+   "name": "Corrupted Gloves of the Harbinger",
+   "ilvl": 70
+  },
+  "279037": {
+   "name": "Corrupted Leggings of the Warden",
+   "ilvl": 72
+  },
+  "279038": {
+   "name": "Corrupted Leggings of the Sentinel",
+   "ilvl": 72
+  },
+  "279039": {
+   "name": "Corrupted Leggings of the Harbinger",
+   "ilvl": 72
+  },
+  "279040": {
+   "name": "Corrupted Boots of the Warden",
+   "ilvl": 70
+  },
+  "279041": {
+   "name": "Corrupted Boots of the Sentinel",
+   "ilvl": 70
+  },
+  "279042": {
+   "name": "Corrupted Boots of the Harbinger",
+   "ilvl": 70
+  },
+  "279482": {
+   "name": "Mantle of Malignant Ascension",
+   "ilvl": 72,
+   "stats": {
+    "3": 16,
+    "2": 12,
+    "4": 27,
+    "5": 27,
+    "27": 161
+   }
+  },
+  "279485": {
+   "name": "Gloves of Unbound Thought",
+   "stats": {
+    "3": 20,
+    "2": 13,
+    "18": 14,
+    "4": 18,
+    "5": 18
+   }
+  },
+  "279486": {
+   "name": "Dynastic Breastplate",
+   "stats": {
+    "2": 21,
+    "17": 13
+   }
+  },
+  "279487": {
+   "name": "Shoulders of the First Priestess",
+   "stats": {
+    "3": 10,
+    "2": 11
+   }
+  },
+  "279488": {
+   "name": "Nightsaber Leggings",
+   "ilvl": 70,
+   "stats": {
+    "1": 28,
+    "2": 29,
+    "27": 184
+   }
+  },
+  "279489": {
+   "name": "Starcaller Cord",
+   "ilvl": 68,
+   "stats": {
+    "3": 15,
+    "4": 25,
+    "5": 25,
+    "27": 244
+   }
+  },
+  "279490": {
+   "name": "Vanguard Greathelm",
+   "ilvl": 70,
+   "stats": {
+    "2": 33,
+    "4": 30,
+    "5": 30,
+    "27": 643
+   }
+  },
+  "279491": {
+   "name": "Stagspeaker Sash",
+   "ilvl": 68,
+   "stats": {
+    "13": 22,
+    "27": 59
+   }
+  },
+  "279492": {
+   "name": "Boots of Gentle Rain",
+   "ilvl": 68,
+   "stats": {
+    "27": 298
+   }
+  },
+  "279494": {
+   "name": "Vambraces of Echoing Stone",
+   "stats": {
+    "3": 7,
+    "2": 8,
+    "4": 23,
+    "5": 23
+   }
+  },
+  "279495": {
+   "name": "Leggings of Overwhelming Power",
+   "stats": {
+    "2": 10,
+    "17": 10
+   }
+  },
+  "279497": {
+   "name": "Warbelt of the Wildlord",
+   "stats": {
+    "1": 0,
+    "3": 12,
+    "17": 8
+   }
+  },
+  "279517": {
+   "name": "Frost Giant Belt",
+   "stats": {
+    "2": 11,
+    "18": 14,
+    "34": 10
+   }
+  },
+  "280205": {
+   "name": "Cloak of Wild Majesty",
+   "ilvl": 72,
+   "stats": {
+    "3": 11,
+    "13": 6,
+    "2": 11,
+    "4": 22,
+    "5": 11,
+    "27": 55
+   }
+  },
+  "280206": {
+   "name": "Abysswalker Greathammer",
+   "ilvl": 70,
+   "weaponDamageMin": 193,
+   "weaponDamageMax": 290,
+   "stats": {
+    "0": 27,
+    "2": 25
+   },
+   "mobStats": {
+    "8": {
+     "14": 36,
+     "15": 36
+    }
+   }
+  },
+  "280209": {
+   "name": "Gloves of Stolen Divinity",
+   "ilvl": 72,
+   "stats": {
+    "1": 22,
+    "0": 13,
+    "2": 12,
+    "27": 134
+   }
+  },
+  "280210": {
+   "name": "Ritualforged Breastplate",
+   "ilvl": 72,
+   "stats": {
+    "1": 0,
+    "0": 21,
+    "3": 15,
+    "2": 21,
+    "17": 10,
+    "4": 23,
+    "5": 23,
+    "27": 458
+   }
+  },
+  "280211": {
+   "name": "Bracers of Borrowed Power",
+   "ilvl": 72,
+   "stats": {
+    "1": 9,
+    "0": 16,
+    "3": 9,
+    "2": 12,
+    "9": 13,
+    "27": 356
+   }
+  },
+  "280213": {
+   "name": "Darkened Apotheosis Signet",
+   "ilvl": 72,
+   "stats": {
+    "3": 9,
+    "2": 10,
+    "4": 27,
+    "5": 13
+   }
+  },
+  "280451": {
+   "name": "Manaflare Gloves",
+   "ilvl": 70,
+   "stats": {
+    "13": 12,
+    "2": 14,
+    "17": 11,
+    "4": 15,
+    "5": 15,
+    "27": 67,
+    "35": 8
+   }
+  },
+  "280452": {
+   "name": "Manaflare Boots",
+   "ilvl": 70,
+   "stats": {
+    "3": 13,
+    "4": 28,
+    "5": 28,
+    "27": 74,
+    "35": 8
+   }
+  },
+  "280453": {
+   "name": "Manaflare Pants",
+   "ilvl": 72,
+   "stats": {
+    "3": 22,
+    "13": 11,
+    "2": 18,
+    "4": 23,
+    "5": 23,
+    "27": 97
+   }
+  },
+  "280454": {
+   "name": "Manaflare Mantle",
+   "ilvl": 70,
+   "stats": {
+    "3": 14,
+    "4": 16,
+    "5": 16,
+    "27": 80,
+    "35": 8
+   }
+  },
+  "280455": {
+   "name": "Manaflare Crown",
+   "ilvl": 68,
+   "stats": {
+    "27": 85
+   }
+  },
+  "280872": {
+   "name": "Grimstitch Pants",
+   "ilvl": 72,
+   "stats": {
+    "1": 22,
+    "0": 19,
+    "2": 23,
+    "17": 17,
+    "27": 188
+   }
+  },
+  "280875": {
+   "name": "Grimstitch Gloves",
+   "ilvl": 70,
+   "stats": {
+    "0": 14,
+    "2": 17,
+    "27": 131,
+    "35": 8
+   }
+  },
+  "280876": {
+   "name": "Grimstitch Spaulders",
+   "ilvl": 70,
+   "stats": {
+    "1": 19,
+    "0": 13,
+    "2": 18,
+    "27": 157,
+    "35": 8
+   }
+  },
+  "280877": {
+   "name": "Grimstitch Mask",
+   "ilvl": 68,
+   "stats": {
+    "1": 21,
+    "0": 18,
+    "2": 22,
+    "27": 167
+   }
+  },
+  "280878": {
+   "name": "Grimstitch Boots",
+   "ilvl": 70,
+   "stats": {
+    "1": 24,
+    "17": 13,
+    "27": 144,
+    "35": 8
+   }
+  },
+  "280879": {
+   "name": "Grimstitch Chestpiece",
+   "ilvl": 72,
+   "stats": {
+    "1": 29,
+    "2": 22,
+    "17": 16,
+    "27": 215
+   }
+  },
+  "280882": {
+   "name": "Demonheart Spaulders",
+   "ilvl": 70,
+   "stats": {
+    "3": 14,
+    "2": 15,
+    "4": 16,
+    "5": 16,
+    "27": 80,
+    "35": 8
+   }
+  },
+  "280886": {
+   "name": "Demonheart Leggings",
+   "ilvl": 72,
+   "stats": {
+    "3": 21,
+    "13": 12,
+    "2": 18,
+    "17": 13,
+    "4": 22,
+    "5": 22,
+    "27": 97
+   }
+  },
+  "280887": {
+   "name": "Demonheart Skullcap",
+   "ilvl": 68,
+   "stats": {
+    "3": 18,
+    "2": 21,
+    "27": 85
+   }
+  },
+  "280888": {
+   "name": "Demonheart Gloves",
+   "ilvl": 70,
+   "stats": {
+    "3": 16,
+    "2": 17,
+    "4": 16,
+    "5": 16,
+    "27": 67,
+    "35": 8
+   }
+  },
+  "280889": {
+   "name": "Demonheart Boots",
+   "ilvl": 70,
+   "stats": {
+    "3": 17,
+    "2": 22,
+    "4": 19,
+    "5": 19,
+    "27": 74,
+    "35": 8
+   }
+  },
+  "280893": {
+   "name": "Wildstalker's Gauntlets",
+   "ilvl": 70,
+   "stats": {
+    "3": 15,
+    "27": 279,
+    "35": 8
+   }
+  },
+  "280894": {
+   "name": "Wildstalker's Greaves",
+   "ilvl": 70,
+   "stats": {
+    "1": 17,
+    "3": 12,
+    "13": 0,
+    "2": 13,
+    "17": 11,
+    "18": 14,
+    "27": 307,
+    "35": 8
+   }
+  },
+  "280895": {
+   "name": "Wildstalker's Legguards",
+   "ilvl": 72,
+   "stats": {
+    "1": 23,
+    "3": 22,
+    "2": 21,
+    "27": 401
+   }
+  },
+  "280896": {
+   "name": "Wildstalker's Breastplate",
+   "ilvl": 72,
+   "stats": {
+    "1": 29,
+    "3": 17,
+    "2": 21,
+    "27": 458
+   }
+  },
+  "280897": {
+   "name": "Wildstalker's Spaulders",
+   "ilvl": 70,
+   "stats": {
+    "1": 25,
+    "3": 11,
+    "2": 12,
+    "27": 335,
+    "35": 8
+   }
+  },
+  "280898": {
+   "name": "Wildstalker's Helm",
+   "ilvl": 68,
+   "stats": {
+    "27": 353
+   }
+  },
+  "280899": {
+   "name": "Gauntlets of Glory",
+   "ilvl": 70,
+   "stats": {
+    "1": 14,
+    "0": 17,
+    "27": 495,
+    "35": 8
+   }
+  },
+  "280900": {
+   "name": "Greaves of Glory",
+   "ilvl": 70,
+   "stats": {
+    "0": 24,
+    "2": 17,
+    "27": 544,
+    "35": 8
+   }
+  },
+  "280901": {
+   "name": "Legplates of Glory",
+   "ilvl": 72,
+   "stats": {
+    "1": 17,
+    "0": 26,
+    "2": 27,
+    "17": 11,
+    "27": 712
+   }
+  },
+  "280902": {
+   "name": "Breastplate of Glory",
+   "ilvl": 72,
+   "stats": {
+    "0": 22,
+    "2": 23,
+    "17": 19,
+    "21": 17,
+    "27": 814
+   }
+  },
+  "280903": {
+   "name": "Shoulders of Glory",
+   "ilvl": 70,
+   "stats": {
+    "1": 13,
+    "0": 19,
+    "2": 19,
+    "27": 594,
+    "35": 8
+   }
+  },
+  "280904": {
+   "name": "Helm of Glory",
+   "ilvl": 68,
+   "stats": {
+    "0": 30,
+    "27": 626
+   }
+  },
+  "280905": {
+   "name": "Handguards of Glory",
+   "ilvl": 70,
+   "stats": {
+    "2": 23,
+    "22": 10,
+    "27": 495,
+    "35": 8
+   }
+  },
+  "280906": {
+   "name": "Sabatons of Glory",
+   "ilvl": 70,
+   "stats": {
+    "0": 15,
+    "2": 23,
+    "22": 10,
+    "27": 544,
+    "35": 8
+   }
+  },
+  "280907": {
+   "name": "Legguards of Glory",
+   "ilvl": 72,
+   "stats": {
+    "0": 23,
+    "2": 24,
+    "26": 16,
+    "27": 712
+   }
+  },
+  "280908": {
+   "name": "Chestguard of Glory",
+   "ilvl": 72,
+   "stats": {
+    "0": 20,
+    "2": 31,
+    "22": 10,
+    "17": 11,
+    "27": 814
+   }
+  },
+  "280909": {
+   "name": "Pauldrons of Glory",
+   "ilvl": 70,
+   "stats": {
+    "0": 15,
+    "2": 24,
+    "21": 12,
+    "27": 594,
+    "35": 8
+   }
+  },
+  "280910": {
+   "name": "Greathelm of Glory",
+   "ilvl": 68,
+   "stats": {
+    "2": 32,
+    "27": 626
+   }
+  },
+  "280913": {
+   "name": "Handguards of Conviction",
+   "ilvl": 70,
+   "stats": {
+    "3": 14,
+    "13": 13,
+    "4": 17,
+    "5": 9,
+    "27": 67,
+    "35": 8
+   }
+  },
+  "280914": {
+   "name": "Boots of Conviction",
+   "ilvl": 70,
+   "stats": {
+    "3": 24,
+    "4": 19,
+    "5": 10,
+    "27": 74,
+    "35": 8
+   }
+  },
+  "280915": {
+   "name": "Leggings of Conviction",
+   "ilvl": 72,
+   "stats": {
+    "3": 18,
+    "13": 22,
+    "2": 21,
+    "4": 25,
+    "27": 97
+   }
+  },
+  "280917": {
+   "name": "Pauldrons of Conviction",
+   "ilvl": 70,
+   "stats": {
+    "3": 13,
+    "13": 15,
+    "2": 17,
+    "4": 25,
+    "27": 80,
+    "35": 8
+   }
+  },
+  "280918": {
+   "name": "Halo of Conviction",
+   "ilvl": 68,
+   "stats": {
+    "3": 21,
+    "2": 22,
+    "27": 85
+   }
+  },
+  "280920": {
+   "name": "Gloves of Conviction",
+   "ilvl": 70,
+   "stats": {
+    "3": 13,
+    "2": 17,
+    "4": 15,
+    "5": 15,
+    "27": 67,
+    "35": 8
+   }
+  },
+  "280921": {
+   "name": "Treads of Conviction",
+   "ilvl": 70,
+   "stats": {
+    "3": 14,
+    "13": 13,
+    "4": 15,
+    "5": 15,
+    "27": 74,
+    "35": 8
+   }
+  },
+  "280922": {
+   "name": "Pants of Conviction",
+   "ilvl": 72,
+   "stats": {
+    "3": 22,
+    "13": 12,
+    "2": 23,
+    "4": 19,
+    "5": 19,
+    "27": 97
+   }
+  },
+  "280923": {
+   "name": "Mantle of Conviction",
+   "ilvl": 70,
+   "stats": {
+    "3": 19,
+    "17": 11,
+    "4": 15,
+    "5": 15,
+    "27": 80,
+    "35": 8
+   }
+  },
+  "280924": {
+   "name": "Crown of Conviction",
+   "ilvl": 68,
+   "stats": {
+    "2": 21,
+    "27": 85
+   }
+  },
+  "280925": {
+   "name": "Justice Gauntlets",
+   "ilvl": 70,
+   "stats": {
+    "0": 14,
+    "3": 13,
+    "17": 11,
+    "4": 15,
+    "5": 15,
+    "27": 495,
+    "35": 8
+   }
+  },
+  "280926": {
+   "name": "Justice Greaves",
+   "ilvl": 70,
+   "stats": {
+    "3": 11,
+    "2": 12,
+    "4": 16,
+    "5": 16,
+    "27": 544,
+    "35": 8
+   }
+  },
+  "280927": {
+   "name": "Justice Leggings",
+   "ilvl": 72,
+   "stats": {
+    "0": 20,
+    "3": 20,
+    "2": 21,
+    "4": 13,
+    "5": 13,
+    "27": 712
+   }
+  },
+  "280928": {
+   "name": "Justice Breastplate",
+   "ilvl": 72,
+   "stats": {
+    "0": 19,
+    "3": 17,
+    "2": 22,
+    "21": 16,
+    "4": 15,
+    "5": 15,
+    "27": 814
+   }
+  },
+  "280929": {
+   "name": "Justice Spaulders",
+   "ilvl": 70,
+   "stats": {
+    "0": 17,
+    "3": 13,
+    "2": 13,
+    "17": 11,
+    "4": 12,
+    "5": 12,
+    "27": 594,
+    "35": 8
+   }
+  },
+  "280930": {
+   "name": "Justice Crown",
+   "ilvl": 68,
+   "stats": {
+    "27": 626
+   }
+  },
+  "280931": {
+   "name": "Justice Gloves",
+   "ilvl": 70,
+   "stats": {
+    "3": 24,
+    "4": 19,
+    "5": 10,
+    "27": 495,
+    "35": 8
+   }
+  },
+  "280932": {
+   "name": "Justice Treads",
+   "ilvl": 70,
+   "stats": {
+    "3": 13,
+    "4": 19,
+    "5": 10,
+    "27": 544,
+    "35": 8
+   }
+  },
+  "280933": {
+   "name": "Justice Legplates",
+   "ilvl": 72,
+   "stats": {
+    "3": 19,
+    "13": 16,
+    "2": 22,
+    "4": 25,
+    "5": 12,
+    "27": 712
+   }
+  },
+  "280934": {
+   "name": "Justice Tunic",
+   "ilvl": 72,
+   "stats": {
+    "3": 22,
+    "2": 21,
+    "18": 15,
+    "4": 25,
+    "27": 814
+   }
+  },
+  "280935": {
+   "name": "Justice Epaulets",
+   "ilvl": 70,
+   "stats": {
+    "3": 12,
+    "13": 11,
+    "2": 17,
+    "4": 19,
+    "5": 10,
+    "27": 594,
+    "35": 8
+   }
+  },
+  "280936": {
+   "name": "Justice Headpiece",
+   "ilvl": 68,
+   "stats": {
+    "3": 21,
+    "27": 626
+   }
+  },
+  "280937": {
+   "name": "Justice Greathelm",
+   "ilvl": 68,
+   "stats": {
+    "2": 28,
+    "27": 626
+   }
+  },
+  "280938": {
+   "name": "Justice Handguards",
+   "ilvl": 70,
+   "stats": {
+    "3": 15,
+    "2": 20,
+    "22": 6,
+    "4": 21,
+    "5": 21,
+    "27": 495,
+    "35": 8
+   }
+  },
+  "280939": {
+   "name": "Justice Sabatons",
+   "ilvl": 70,
+   "stats": {
+    "2": 22,
+    "4": 12,
+    "5": 12,
+    "27": 544,
+    "35": 8
+   }
+  },
+  "280940": {
+   "name": "Justice Legguards",
+   "ilvl": 72,
+   "stats": {
+    "3": 23,
+    "2": 27,
+    "22": 8,
+    "17": 14,
+    "4": 13,
+    "5": 13,
+    "27": 712
+   }
+  },
+  "280941": {
+   "name": "Justice Chestguard",
+   "ilvl": 72,
+   "stats": {
+    "3": 20,
+    "2": 29,
+    "22": 8,
+    "23": 11,
+    "4": 16,
+    "5": 16,
+    "27": 814
+   }
+  },
+  "280942": {
+   "name": "Justice Pauldrons",
+   "ilvl": 70,
+   "stats": {
+    "2": 22,
+    "22": 6,
+    "4": 12,
+    "5": 12,
+    "27": 594,
+    "35": 8
+   }
+  },
+  "280944": {
+   "name": "Spiritcaller Epaulets",
+   "ilvl": 70,
+   "stats": {
+    "13": 14,
+    "2": 17,
+    "4": 19,
+    "5": 10,
+    "27": 335,
+    "35": 8
+   }
+  },
+  "280945": {
+   "name": "Spiritcaller Greaves",
+   "ilvl": 70,
+   "stats": {
+    "3": 14,
+    "13": 13,
+    "4": 27,
+    "5": 13,
+    "27": 307,
+    "35": 8
+   }
+  },
+  "280947": {
+   "name": "Spiritcaller Pants",
+   "ilvl": 72,
+   "stats": {
+    "3": 22,
+    "13": 15,
+    "2": 23,
+    "4": 19,
+    "5": 10,
+    "27": 401
+   }
+  },
+  "280949": {
+   "name": "Spiritcaller Gauntlets",
+   "ilvl": 70,
+   "stats": {
+    "3": 24,
+    "4": 19,
+    "5": 10,
+    "27": 279,
+    "35": 8
+   }
+  },
+  "280950": {
+   "name": "Spiritcaller Breastplate",
+   "ilvl": 72,
+   "stats": {
+    "3": 22,
+    "13": 19,
+    "2": 23,
+    "4": 25,
+    "27": 458
+   }
+  },
+  "280951": {
+   "name": "Spiritcaller Helmet",
+   "ilvl": 68,
+   "stats": {
+    "3": 18,
+    "2": 21,
+    "4": 22,
+    "5": 0,
+    "27": 353
+   }
+  },
+  "280952": {
+   "name": "Spiritcaller Grips",
+   "ilvl": 70,
+   "stats": {
+    "3": 12,
+    "2": 15,
+    "17": 10,
+    "4": 14,
+    "5": 14,
+    "27": 279,
+    "35": 8
+   }
+  },
+  "280953": {
+   "name": "Spiritcaller Treads",
+   "ilvl": 70,
+   "stats": {
+    "0": 17,
+    "3": 10,
+    "2": 11,
+    "18": 14,
+    "4": 15,
+    "5": 15,
+    "27": 307,
+    "35": 8
+   }
+  },
+  "280954": {
+   "name": "Spiritcaller Leggings",
+   "ilvl": 72,
+   "stats": {
+    "1": 0,
+    "0": 20,
+    "3": 17,
+    "2": 21,
+    "18": 14,
+    "4": 13,
+    "5": 13,
+    "27": 401
+   }
+  },
+  "280955": {
+   "name": "Spiritcaller Armor",
+   "ilvl": 72,
+   "stats": {
+    "0": 22,
+    "3": 20,
+    "2": 21,
+    "18": 14,
+    "4": 13,
+    "5": 13,
+    "27": 458
+   }
+  },
+  "280956": {
+   "name": "Spiritcaller Spaulders",
+   "ilvl": 70,
+   "stats": {
+    "0": 16,
+    "3": 12,
+    "2": 17,
+    "21": 11,
+    "4": 14,
+    "5": 14,
+    "27": 335,
+    "35": 8
+   }
+  },
+  "280957": {
+   "name": "Spiritcaller Crown",
+   "ilvl": 68,
+   "stats": {
+    "1": 0,
+    "0": 21,
+    "2": 22,
+    "21": 8,
+    "27": 353
+   }
+  },
+  "280958": {
+   "name": "Spiritcaller Gloves",
+   "ilvl": 70,
+   "stats": {
+    "3": 14,
+    "13": 13,
+    "4": 15,
+    "5": 15,
+    "27": 279,
+    "35": 8
+   }
+  },
+  "280959": {
+   "name": "Spiritcaller Boots",
+   "ilvl": 70,
+   "stats": {
+    "3": 13,
+    "4": 28,
+    "5": 28,
+    "27": 307,
+    "35": 8
+   }
+  },
+  "280960": {
+   "name": "Spiritcaller Kilt",
+   "ilvl": 72,
+   "stats": {
+    "3": 22,
+    "2": 23,
+    "4": 32,
+    "5": 32,
+    "27": 401
+   }
+  },
+  "280961": {
+   "name": "Spiritcaller Embrace",
+   "ilvl": 72,
+   "stats": {
+    "3": 19,
+    "13": 10,
+    "2": 22,
+    "4": 23,
+    "5": 23,
+    "10": 0,
+    "27": 458
+   }
+  },
+  "280962": {
+   "name": "Spiritcaller Mantle",
+   "ilvl": 70,
+   "stats": {
+    "2": 17,
+    "4": 16,
+    "5": 16,
+    "27": 335,
+    "35": 8
+   }
+  },
+  "280963": {
+   "name": "Spiritcaller Headdress",
+   "ilvl": 68,
+   "stats": {
+    "2": 22,
+    "27": 353
+   }
+  },
+  "280965": {
+   "name": "Grovekeeper Handguards",
+   "ilvl": 70,
+   "stats": {
+    "2": 17,
+    "4": 13,
+    "5": 7,
+    "27": 131,
+    "35": 8
+   }
+  },
+  "280967": {
+   "name": "Grovekeeper Boots",
+   "ilvl": 70,
+   "stats": {
+    "3": 24,
+    "4": 19,
+    "5": 10,
+    "27": 144,
+    "35": 8
+   }
+  },
+  "280971": {
+   "name": "Grovekeeper Legguards",
+   "ilvl": 72,
+   "stats": {
+    "3": 22,
+    "13": 19,
+    "2": 23,
+    "4": 24,
+    "5": 13,
+    "27": 188
+   }
+  },
+  "280974": {
+   "name": "Grovekeeper Chestguard",
+   "ilvl": 72,
+   "stats": {
+    "3": 22,
+    "13": 19,
+    "2": 23,
+    "4": 25,
+    "27": 215
+   }
+  },
+  "280976": {
+   "name": "Grovekeeper Pauldrons",
+   "ilvl": 70,
+   "stats": {
+    "3": 14,
+    "13": 13,
+    "4": 19,
+    "5": 10,
+    "27": 157,
+    "35": 8
+   }
+  },
+  "280977": {
+   "name": "Grovekeeper Cover",
+   "ilvl": 68,
+   "stats": {
+    "3": 18,
+    "2": 21,
+    "27": 167
+   }
+  },
+  "280986": {
+   "name": "Grovekeeper Headdress",
+   "ilvl": 68,
+   "stats": {
+    "2": 25,
+    "27": 167
+   }
+  },
+  "280987": {
+   "name": "Grovekeeper Spaulders",
+   "ilvl": 70,
+   "stats": {
+    "1": 11,
+    "0": 15,
+    "2": 25,
+    "27": 157,
+    "35": 8
+   }
+  },
+  "280988": {
+   "name": "Grovekeeper Armor",
+   "ilvl": 72,
+   "stats": {
+    "1": 13,
+    "0": 18,
+    "2": 29,
+    "27": 215
+   }
+  },
+  "280989": {
+   "name": "Grovekeeper Leggings",
+   "ilvl": 72,
+   "stats": {
+    "1": 18,
+    "0": 22,
+    "2": 26,
+    "27": 188
+   }
+  },
+  "280990": {
+   "name": "Grovekeeper Treads",
+   "ilvl": 70,
+   "stats": {
+    "0": 17,
+    "2": 21,
+    "27": 144,
+    "35": 8
+   }
+  },
+  "280991": {
+   "name": "Grovekeeper Gauntlets",
+   "ilvl": 70,
+   "stats": {
+    "0": 17,
+    "2": 21,
+    "22": 9,
+    "21": 11,
+    "27": 131,
+    "35": 8
+   }
+  },
+  "280992": {
+   "name": "Grovekeeper Antlers",
+   "ilvl": 68,
+   "stats": {
+    "27": 167
+   }
+  },
+  "280993": {
+   "name": "Grovekeeper Mantle",
+   "ilvl": 70,
+   "stats": {
+    "1": 10,
+    "0": 17,
+    "3": 14,
+    "2": 21,
+    "27": 157,
+    "35": 8
+   }
+  },
+  "280994": {
+   "name": "Grovekeeper Leathers",
+   "ilvl": 72,
+   "stats": {
+    "1": 22,
+    "0": 20,
+    "3": 15,
+    "2": 23,
+    "27": 215
+   }
+  },
+  "280995": {
+   "name": "Grovekeeper Kilt",
+   "ilvl": 72,
+   "stats": {
+    "1": 16,
+    "0": 21,
+    "3": 18,
+    "2": 23,
+    "27": 188
+   }
+  },
+  "280996": {
+   "name": "Grovekeeper Sandals",
+   "ilvl": 70,
+   "stats": {
+    "1": 21,
+    "0": 13,
+    "27": 144,
+    "35": 8
+   }
+  },
+  "280997": {
+   "name": "Grovekeeper Mitts",
+   "ilvl": 70,
+   "stats": {
+    "0": 14,
+    "3": 13,
+    "2": 17,
+    "27": 131,
+    "35": 8
+   }
+  },
+  "280998": {
+   "name": "Grovekeeper Cowl",
+   "ilvl": 68,
+   "stats": {
+    "3": 21,
+    "27": 167
+   }
+  },
+  "280999": {
+   "name": "Grovekeeper Shoulderpads",
+   "ilvl": 70,
+   "stats": {
+    "3": 18,
+    "4": 16,
+    "5": 16,
+    "27": 157,
+    "35": 8
+   }
+  },
+  "281000": {
+   "name": "Grovekeeper Vest",
+   "ilvl": 72,
+   "stats": {
+    "3": 19,
+    "13": 17,
+    "2": 22,
+    "17": 13,
+    "4": 19,
+    "5": 19,
+    "27": 215
+   }
+  },
+  "281001": {
+   "name": "Grovekeeper Trousers",
+   "ilvl": 72,
+   "stats": {
+    "3": 22,
+    "13": 15,
+    "2": 23,
+    "4": 23,
+    "5": 23,
+    "27": 188
+   }
+  },
+  "281002": {
+   "name": "Grovekeeper Stompers",
+   "ilvl": 70,
+   "stats": {
+    "3": 14,
+    "13": 13,
+    "4": 15,
+    "5": 15,
+    "27": 144,
+    "35": 8
+   }
+  },
+  "281003": {
+   "name": "Grovekeeper Grips",
+   "ilvl": 70,
+   "stats": {
+    "2": 17,
+    "4": 23,
+    "5": 23,
+    "27": 131,
+    "35": 8
+   }
+  },
+  "291869": {
+   "name": "Wild God's Blessing",
+   "ilvl": 72,
+   "mobStats": {
+    "1": {
+     "5": 53
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="A raid report card for one night of a WoW Forever raid, built from the combat log. Each raider's 3D character model stands on their race's backdrop under a hanging S to D tier banner coloured like item quality, and tilts with the pointer; a note explains how each role is graded, then a card per player gives their numbers, what went well and what to fix. Also called a tier list or raid scorecard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+__STYLE__
+</style>
+</head>
+<body>
+<nav class="nighttabs" id="nighttabs" aria-label="Raid nights" hidden></nav>
+<main>
+<header class="hero">
+  <h1 id="h1"></h1>
+  <p id="intro"></p>
+  <div class="facts" id="facts"></div>
+</header>
+
+<div id="board"></div>
+
+<section id="how" class="how">
+  <h2>How to read these grades</h2>
+  <p class="lead" id="howlead"></p>
+  <div class="roles" id="roles"></div>
+</section>
+
+<section>
+  <h2>Buffs and consumables</h2>
+  <p class="note" id="buffnote"></p>
+  <div class="scroll"><table class="buffs" id="buffs"></table></div>
+  <div class="bkey"><span class="full">every pull</span><span class="part">some pulls</span><span class="none">never</span><span class="na">not useful for that class</span></div>
+  <dl class="ckey" id="ckey"></dl>
+</section>
+
+<section>
+  <h2>Everyone, in detail</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section>
+  <h2>What killed us</h2>
+  <p class="note">The ability that did the most damage to each raider in the 5 seconds before they died. Counts every death, including second deaths after a battle resurrection.</p>
+  <div class="killers" id="killers"></div>
+  <div class="lessons" id="lessons"></div>
+</section>
+
+<details>
+  <summary>How the grades were worked out</summary>
+  <ul id="method"></ul>
+</details>
+<details>
+  <summary>Version history of the grading</summary>
+  <ol class="versions" id="versions"></ol>
+</details>
+</main>
+<dialog id="parse" aria-labelledby="pz-h"><div class="pz" id="pz"></div></dialog>
+
+<script>
+{
+const D=__DATA__;
+const T={S:'#ff8000',A:'#a335ee',B:'#2f8cff',C:'#1eff00',D:'#9d9d9d'};
+const TN={S:'Legendary',A:'Epic',B:'Rare',C:'Uncommon',D:'Poor'};
+const CC={Rogue:'#fff569',Mage:'#69ccf0',Paladin:'#f58cba',Warrior:'#c79c6e',Shaman:'#3a9bff',Druid:'#ff7d0a',Priest:'#f2f2f2',Hunter:'#abd473',Warlock:'#9482c9'};
+const P=D.players;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const full=p=>p.name;
+const first=p=>p.name.split(' ')[0];
+const mk=p=>p.mark?`<sup>${esc(p.mark)}</sup>`:'';
+// the night's parse, beside every tier letter: WoWSims share of own ceiling, a healer's casting share, or a world percentile
+const PBC=[[90,'#ff8000'],[80,'#a335ee'],[70,'#0070ff'],[60,'#1eff00'],[-1,'#9d9d9d']];
+const wb=p=>p.world_avg==null||p.parse_kind==='world'?'':`<span class="pbadge wl" style="--wc:${[[95,'#ff8000'],[75,'#a335ee'],[50,'#0070ff'],[25,'#1eff00'],[-1,'#9d9d9d']].find(([v])=>p.world_avg>=v)[1]}" title="Average Warcraft Logs world percentile on the night's kills, against the same spec (not graded)">${p.world_avg}<small>WCL</small></span>`;
+const pb=(p,c='pbadge')=>p.parse_pct==null?'':`<span class="${c}" style="--wc:${(p.parse_kind==='world'?[[95,'#ff8000'],[75,'#a335ee'],[50,'#0070ff'],[25,'#1eff00'],[-1,'#9d9d9d']]:PBC).find(([v])=>p.parse_pct>=v)[1]}" title="${p.parse_kind==='sim'?'Average parse: damage per second while alive, as a share of their own WoWSims ceiling':p.parse_kind==='self'?'Share of the night spent casting (healers have no sim)':p.parse_kind==='raid'?'No sim or Warcraft Logs upload for this spec: damage against the raid median, on the same scale as the sim parses':'Warcraft Logs world percentile (no sim for this spec)'}">${p.parse_pct}${p.parse_kind==='world'?'':'%'}<small>${p.parse_kind==='sim'?'parse':p.parse_kind==='self'?'casting':p.parse_kind==='raid'?'vs raid':'world'}</small></span>`;
+// trend vs the raider's previous night on record (full character name match, done when the report is built)
+const prevN=p=>{const n=p.nights||[];return n.length>1?n[n.length-2]:null};
+const tr=p=>{const q=prevN(p);if(!q||q.parse==null||p.parse_pct==null)return '';const d=p.parse_pct-q.parse,u=p.parse_kind==='world'?'':'%';
+ return `<span class="trend ${d>0?'up':d<0?'dn':'eq'}" title="Parse on ${esc(q.date)}, the last night on record, against tonight's">${q.parse}${u} → ${p.parse_pct}${u} ${d>0?'▲':d<0?'▼':'='}</span>`};
+const tierRank={S:4,A:3,B:2,C:1,D:0};
+const across=p=>{const n=p.nights||[];if(n.length<2)return `<h4>Across nights</h4><p class="note">${n.length?'First night on record: the trend starts next raid.':''}</p>`;
+ const u=p.parse_kind==='world'?'':'%',vs=n.map(x=>x.parse).filter(v=>v!=null);
+ const W=600,H=110,L=34,R=34,Tp=14,B=22,lo=Math.max(0,Math.min(...vs)-10),hi=Math.min(100,Math.max(...vs)+10)||100;
+ const X=k=>L+(W-L-R)*(n.length>1?k/(n.length-1):.5),Y=v=>Tp+(H-Tp-B)*(1-(v-lo)/Math.max(1,hi-lo));
+ let g=`<svg class="tl spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Parse and tier by night">`;
+ for(const v of [lo,hi])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L-5}" y="${Y(v)+4}" class="ax" text-anchor="end">${Math.round(v)}</text>`;
+ const pts=n.map((x,k)=>x.parse==null?null:[X(k),Y(x.parse)]);
+ g+=`<polyline fill="none" stroke="${CC[p.cls]||'#ffd166'}" stroke-width="2.4" points="${pts.filter(Boolean).map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`;
+ n.forEach((x,k)=>{if(!pts[k])return;g+=`<circle cx="${pts[k][0].toFixed(1)}" cy="${pts[k][1].toFixed(1)}" r="4" fill="${T[x.tier]}" stroke="#141119" stroke-width="1.5"/><text x="${pts[k][0].toFixed(1)}" y="${(pts[k][1]-8).toFixed(1)}" class="ax" text-anchor="middle" style="fill:#fff">${x.parse}${u}</text><text x="${X(k).toFixed(1)}" y="${H-6}" class="ax" text-anchor="middle">${esc(x.date.slice(5))} · <tspan style="fill:${T[x.tier]};font-weight:700">${x.tier}</tspan></text>`});
+ g+='</svg>';
+ const bosses=[...new Set(n.flatMap(x=>Object.keys(x.boss||{})))];
+ const last=n[n.length-1];
+ const rows=bosses.map(b=>{const vals=n.map(x=>(x.boss||{})[b]);const seen=vals.filter(v=>v!=null),best=Math.max(...seen);
+  return `<tr><td>${esc(b)}</td>${vals.map(v=>`<td class="${v===best&&seen.length>1?'pos':''}">${v==null?'–':v+u}</td>`).join('')}<td>${best}${u}</td></tr>`}).join('');
+ return `<h4>Across nights</h4><p class="note">Parse and tier on each night this raider was in the raid. Best parse per boss is in green.</p>${g}`+
+  (rows?`<div class="scroll"><table class="pl"><thead><tr><th>Boss</th>${n.map(x=>`<th>${esc(x.date.slice(5))}</th>`).join('')}<th>Best</th></tr></thead><tbody>${rows}</tbody></table></div>`:'')};
+$('h1').textContent=D.title;
+$('intro').textContent=D.intro;
+$('facts').innerHTML=D.facts.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+$('howlead').textContent=D.how.lead;
+$('roles').innerHTML=D.how.roles.map(r=>`<div><h3>${esc(r.title)}</h3><span class="conf ${esc(r.conf)}">${esc(r.label)}</span><p>${esc(r.uses)}</p><p class="miss">${esc(r.missing)}</p></div>`).join('');
+$('method').innerHTML=D.method.map(x=>`<li>${esc(x)}</li>`).join('');
+$('versions').innerHTML=(D.versions||[]).map(([v,d,h,xs],i)=>`<li${i?'':' class="now"'}><div class="vh"><b>v${esc(v)}</b><span>${esc(h)}</span><span class="vd">${esc(d)}${i?'':' · current'}</span></div><ul>${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></li>`).join('');
+const scene=(p,shine)=>`<div class="frame"><div class="bgimg" style="background-image:url(bg/${esc(p.bg)})"></div></div>
+ <div class="floor"></div><div class="model"><img src="img/${esc(p.img)}" alt="${esc(full(p))}, ${esc(p.spec)} ${esc(p.cls)}"></div>${shine?'<div class="shine"></div>':''}`;
+$('board').innerHTML=['S','A','B','C','D'].filter(t=>P.some(p=>p.tier===t)).map(t=>`
+ <div class="tier" data-t="${t}" style="--t:${T[t]}">
+  <div class="banner" aria-hidden="true"><div class="rod"></div><div class="cloth"><div class="letter">${t}</div><div class="rank">${TN[t]}</div></div><div class="tassel"></div></div>
+  <div class="lineup">${P.filter(p=>p.tier===t).map(p=>`
+   <a class="stage" href="#${esc(p.id)}" style="--cc:${CC[p.cls]||'#ddd'}" aria-label="${esc(full(p))}, tier ${t}">
+    <div class="tilt">${scene(p,true)}</div>
+    <div class="plate">${pb(p,'pbadge sm')}<span class="nm">${esc(first(p))}${mk(p)}</span><span class="sp">${esc(p.spec)} ${esc(p.cls)}</span></div>
+   </a>`).join('')}</div>
+ </div>`).join('');
+$('cards').innerHTML=P.map(p=>`
+ <article class="card" id="${esc(p.id)}" style="--t:${T[p.tier]};--cc:${CC[p.cls]||'#ddd'}">
+  <div class="port">${scene(p,false)}</div>
+  <div>
+   <div class="top"><span class="gem">${p.tier}${mk(p)}</span>${pb(p)}${tr(p)}${wb(p)}<h3>${esc(full(p))}</h3>${p.mark_note?`<a class="mk" href="#how">${esc(p.mark+' '+p.mark_note)}</a>`:''}<span class="role">${esc(p.cls)}, ${esc(p.spec)} · ${esc(p.role)}</span></div>
+   <p class="verdict">${esc(p.verdict)}</p>
+   <div class="nums">${p.numbers.map(([b,s])=>`<div><b>${esc(b)}</b>${esc(s)}</div>`).join('')}</div>
+   <div class="two"><div><h4>Doing well</h4><ul>${p.good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <div class="fix"><h4>Fix next</h4><ul>${p.fix.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+   <button class="parsebtn" data-id="${esc(p.id)}" type="button">Full parse: every pull, every ability, why this grade ▸</button>
+  </div>
+ </article>`).join('');
+const B=D.buffs;
+$('buffnote').textContent=B.note;
+$('ckey').innerHTML=B.key.map(([c,t])=>`<div><dt>${esc(c)}</dt><dd>${esc(t)}</dd></div>`).join('');
+const cell=c=>{if(!c)return '<td class="na">–</td>';const [h,n]=c;const k=h===n?'full':h===0?'none':'part';return `<td class="${k}">${h}/${n}</td>`};
+const BP=P.map(p=>B.rows.find(r=>r.name===p.name)).filter(Boolean);
+$('buffs').innerHTML=`<thead><tr><th>Raider</th>${B.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${BP.map(r=>`<tr><th style="color:${CC[r.cls]||'#ddd'}">${esc(r.name.split(' ')[0])}</th>${B.cols.map(c=>cell(r.cells[c])).join('')}</tr>`).join('')}</tbody>`;
+const K=D.killers, mx=Math.max(1,...K.map(k=>k[1]));
+$('killers').innerHTML=K.map(([a,n])=>`<div class="k"><span>${esc(a)}</span><div class="bar"><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`).join('');
+$('lessons').innerHTML=D.lessons.map(l=>`<div><strong>${esc(l.title)}</strong>${esc(l.text)}</div>`).join('');
+// ---------- full parse
+const fmt=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':n.toLocaleString('en-US');
+const sgn=(v,d=2)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d);
+const merge=(pulls,key)=>{const m={};for(const u of pulls)for(const r of u[key]){const x=m[r[0]]||(m[r[0]]=[r[0],0,0,0,0,0,0,0,0]);
+ x[1]+=r[1];x[3]+=r[3];x[4]+=r[4];x[8]+=r[4]*r[5]/100;x[7]+=key==='hab'?r[1]*r[7]/(100-Math.min(r[7],99.9)):r[7]}
+ const tot=Object.values(m).reduce((a,x)=>a+x[1],0)||1;
+ return Object.values(m).map(x=>[x[0],x[1],+(100*x[1]/tot).toFixed(1),x[3],x[4],x[4]?Math.round(100*x[8]/x[4]):0,x[4]?Math.round(x[1]/x[4]):0,
+  key==='hab'?(x[1]+x[7]?Math.round(100*x[7]/(x[1]+x[7])):0):x[7]]).sort((a,b)=>b[1]-a[1])};
+const abil=(rows,heal)=>rows.length?`<div class="scroll"><table class="ab"><thead><tr><th>${heal?'Heal':'Ability'}</th><th>${heal?'Healing':'Damage'}</th><th class="w">Share</th><th>Casts</th><th>Hits/ticks</th><th>Crit</th><th>Avg hit</th><th>${heal?'Overheal':'Missed'}</th></tr></thead><tbody>${
+ rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${fmt(r[1])}</td><td class="w"><div class="sb"><i style="width:${Math.min(100,r[2])}%"></i><span>${r[2]}%</span></div></td><td>${r[3]||'–'}</td><td>${r[4]}</td><td>${r[5]}%</td><td>${fmt(r[6])}</td><td>${heal?r[7]+'%':(r[7]||'–')}</td></tr>`).join('')}</tbody></table></div>`:'';
+const taken=rows=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(([a,v,n,av])=>`<div class="k"><span>${esc(a)}${av?' <em class="avoid" title="Can be avoided by moving">avoidable</em>':''}${n>1?` <small>×${n}</small>`:''}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><b>${fmt(v)}</b></div>`).join('')};
+// ---------- graphs and compare
+const WC=[[100,'#e5cc80'],[99,'#e268a8'],[95,'#ff8000'],[75,'#a335ee'],[50,'#0070ff'],[25,'#1eff00'],[0,'#9d9d9d']];
+const wcol=v=>WC.find(([c])=>v>=c)[1];
+const wtag=w=>w?`<b class="wp" style="color:${wcol(w.pct)}">${Math.floor(w.pct)}</b>`:'';
+const pullOf=(p,i)=>p.parse.pulls.find(u=>u.i===i);
+const series=(u,heal)=>{const v=(heal?u.tlh:u.tl).map(x=>x/5);return v.map((_,k)=>{const w=v.slice(Math.max(0,k-1),k+2);return w.reduce((a,b)=>a+b,0)/w.length})};
+const medianLine=(p,i)=>{const heal=p.parse.role==='Healer';const others=P.filter(q=>q.parse.role===p.parse.role).map(q=>pullOf(q,i)).filter(Boolean).map(u=>series(u,heal));
+ if(others.length<2)return null;const n=Math.max(...others.map(s=>s.length));
+ return Array.from({length:n},(_,k)=>{const xs=others.map(s=>s[k]||0).sort((a,b)=>a-b);const m=xs.length>>1;return xs.length%2?xs[m]:(xs[m-1]+xs[m])/2})};
+const graph=(lines,len,marks)=>{const W=900,H=220,L=48,B=24,Tp=10;const mx=Math.max(1,...lines.flatMap(l=>l.v))*1.08;
+ const X=t=>L+(W-L-8)*t/Math.max(5,len),Y=v=>Tp+(H-Tp-B)*(1-v/mx);
+ let g=`<svg class="tl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Output over the pull">`;
+ for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<line x1="${L}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L-6}" y="${Y(v)+4}" class="ax" text-anchor="end">${fmt(Math.round(v))}</text>`}
+ for(let t=0;t<=len;t+=60)g+=`<text x="${X(t)}" y="${H-6}" class="ax" text-anchor="middle">${t/60}m</text>`;
+ for(const m of marks)g+=`<line x1="${X(m.t)}" x2="${X(m.t)}" y1="${Tp}" y2="${H-B}" class="dm" style="stroke:${m.c}"/><text x="${X(m.t)+(X(m.t)>W-140?-4:4)}" y="${Tp+12+marks.indexOf(m)*14}" class="ax" text-anchor="${X(m.t)>W-140?'end':'start'}" style="fill:${m.c}">${esc(m.label)}</text>`;
+ for(const l of lines)g+=`<polyline fill="none" stroke="${l.c}" stroke-width="${l.dash?1.6:2.4}" ${l.dash?'stroke-dasharray="5 4"':''} points="${l.v.map((v,k)=>`${X(k*5+2.5).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`;
+ return g+`</svg><div class="lg">${lines.map(l=>`<span><i style="background:${l.c}${l.dash?';opacity:.6':''}"></i>${esc(l.label)}</span>`).join('')}</div>`};
+const pullGraph=(ps,i)=>{const heal=ps[0].parse.role==='Healer',u0=pullOf(ps[0],i);const lines=[],marks=[];
+ ps.forEach((p,j)=>{const u=pullOf(p,i);if(!u)return;lines.push({v:series(u,heal),c:j?'#e8e2d6':(CC[p.cls]||'#ffd166'),label:p.name.split(' ')[0]});
+  if(u.death)marks.push({t:u.death.t,c:j?'#ff8f7a':'#ff5a4a',label:`${p.name.split(' ')[0]} died`})});
+ if(ps.length===1){const m=medianLine(ps[0],i);if(m)lines.push({v:m,c:'#8a8296',dash:1,label:'raid median for the role'})}
+ return `<h5>${heal?'Healing':'Damage'} per second over the pull (15 s smoothing)</h5>`+graph(lines,u0.len,marks)};
+const cmpBox=(a,b,sel)=>{
+ if(!b)return '';const heal=a.parse.role==='Healer';const key=heal?'hab':'dab';
+ let ua,ub,h='';
+ if(sel==='night'){ua={[key]:merge(a.parse.pulls,key)};ub={[key]:merge(b.parse.pulls,key)};
+  const row=(l,x,y)=>`<tr><td>${l}</td><td>${x}</td><td>${y}</td></tr>`;
+  h+=`<table class="cmpn"><thead><tr><th></th><th>${esc(a.name)}</th><th>${esc(b.name)}</th></tr></thead><tbody>`+
+   row('Tier and score',`${a.tier} · ${a.parse.score.toFixed(2)}`,`${b.tier} · ${b.parse.score.toFixed(2)}`)+
+   a.parse.breakdown.map((r,k)=>row(esc(r[0].split(':')[0]),sgn(r[1]),b.parse.breakdown[k]&&b.parse.breakdown[k][0].split(':')[0]===r[0].split(':')[0]?sgn(b.parse.breakdown[k][1]):'–')).join('')+
+   row('Pulls alive at the end',a.parse.pulls.filter(u=>!u.death).length+' / '+a.parse.pulls.length,b.parse.pulls.filter(u=>!u.death).length+' / '+b.parse.pulls.length)+
+   row('Average idle',Math.round(a.parse.pulls.reduce((s,u)=>s+u.idle,0)/a.parse.pulls.length)+'%',Math.round(b.parse.pulls.reduce((s,u)=>s+u.idle,0)/b.parse.pulls.length)+'%')+'</tbody></table>';
+ }else{const i=+sel;ua=pullOf(a,i);ub=pullOf(b,i);if(!ua||!ub)return '<p class="note">One of them was not in that pull.</p>';
+  const row=(l,f)=>`<tr><td>${l}</td><td>${f(ua)}</td><td>${f(ub)}</td></tr>`;
+  h+=`<table class="cmpn"><thead><tr><th></th><th>${esc(a.name)}</th><th>${esc(b.name)}</th></tr></thead><tbody>`+
+   row(ua.unit,u=>fmt(u.rate))+row('Against the role median',u=>u.rel==null?'–':u.rel.toFixed(2)+'×')+row('Rank in role',u=>`${u.rank[0]} of ${u.rank[1]}`)+
+   row('Alive',u=>`${u.alive}s of ${u.len}s`)+row('Idle',u=>u.idle+'%')+row('Damage taken',u=>fmt(u.taken))+
+   row('Death',u=>u.death?`${u.death.t}s, ${esc(u.death.killer)}${u.death.early?' (early)':''}`:'survived')+'</tbody></table>';
+  h+=pullGraph([a,b],i);}
+ const A=Object.fromEntries(ua[key].map(r=>[r[0],r])),Bm=Object.fromEntries(ub[key].map(r=>[r[0],r]));
+ const names=[...new Set([...Object.keys(A),...Object.keys(Bm)])].sort((x,y)=>((Bm[y]||[0,0])[1]+(A[y]||[0,0])[1])-((Bm[x]||[0,0])[1]+(A[x]||[0,0])[1]));
+ const c=r=>r?`<td>${fmt(r[1])}</td><td>${r[2]}%</td><td>${r[3]||'–'}</td><td>${r[5]}%</td>`:'<td>–</td><td>–</td><td>–</td><td>–</td>';
+ h+=`<h5>${heal?'Healing':'Damage'} by ability</h5><div class="scroll"><table class="ab cmpab"><thead><tr><th></th><th colspan="4">${esc(a.name.split(' ')[0])}</th><th colspan="4">${esc(b.name.split(' ')[0])}</th></tr><tr><th>Ability</th><th>Amount</th><th>Share</th><th>Casts</th><th>Crit</th><th>Amount</th><th>Share</th><th>Casts</th><th>Crit</th></tr></thead><tbody>${
+  names.map(n=>`<tr><td>${esc(n)}</td>${c(A[n])}${c(Bm[n])}</tr>`).join('')}</tbody></table></div>`;
+ return h};
+const pullDetail=(p,u,i)=>{
+ const heal=p.parse.pulls[0]&&p.parse.pulls[0].unit==='HPS';
+ let h=`<div class="pd"><h4>Pull ${i+1}: ${esc(u.boss)} · ${u.kill?'kill':'wipe'} · ${u.len}s</h4>`;
+ const gh=pullGraph([p],u.i);
+ h+=`<div class="pdnums"><div><b>${fmt(u.rate)}</b>${u.unit}</div><div><b>${u.rel==null?'–':u.rel.toFixed(2)+'×'}</b>the role median</div><div><b>${u.rank[0]} of ${u.rank[1]}</b>in role</div><div><b>${u.idle}%</b>idle</div>${u.sim?`<div><b>${Math.round(u.sim.pct)}%</b>of own sim (${fmt(u.sim.ceiling)})</div>`:''}${u.mana?`<div><b>${u.mana.low}%</b>lowest mana</div><div><b>${fmt(u.mana.spent)}</b>mana spent</div>${u.mana.per_mana?`<div><b>${u.mana.per_mana}</b>healing per mana</div>`:''}`:''}${u.overheal!=null&&u.unit==='HPS'?`<div><b>${u.overheal}%</b>overhealing</div>`:''}${u.world?`<div><b style="color:${wcol(u.world.pct)}">${Math.floor(u.world.pct)}</b>world percentile</div>`:''}<div><b>${u.alive}s</b>alive of ${u.len}s</div><div><b>${fmt(u.taken)}</b>damage taken</div>${u.cures?`<div><b>${u.cures}</b>effects cleansed</div>`:''}</div>`;
+ h+=gh;
+ const first=heal?[['hab',true],['dab',false]]:[['dab',false],['hab',true]];
+ for(const [k,hl] of first) if(u[k].length) h+=`<h5>${hl?'Healing done':'Damage done'}</h5>`+abil(u[k],hl);
+ if(u.taken_by.length) h+=`<h5>Damage taken, by source</h5><div class="killers">${taken(u.taken_by)}</div>`;
+ if(u.death){h+=`<h5>Death at ${u.death.t}s: ${esc(u.death.killer)}${u.death.early?' <span class="early">early death, counts against the score</span>':' <span class="late">late in a wipe, not counted</span>'}</h5>`;
+  h+=u.death.recap.length?`<ol class="recap">${u.death.recap.map(([dt,a,v])=>`<li><span>${dt.toFixed(1)}s</span>${esc(a)}<b>${fmt(v)}</b></li>`).join('')}</ol>`:'<p class="note">No damage in the last 5 seconds.</p>'}
+ return h+'</div>'};
+const openParse=id=>{
+ const p=P.find(x=>x.id===id), z=p.parse, pulls=z.pulls;
+ const W=z.graded!=='raid'||z.blend, S=z.graded==='sim'||z.graded==='self';
+ const tierOf=v=>(z.tiers.find(([t,c])=>v>=c)||['D'])[0];
+ let h=`<div class="pzhead" style="--t:${T[p.tier]};--cc:${CC[p.cls]||'#ddd'}"><span class="gem">${p.tier}${mk(p)}</span>${pb(p)}${wb(p)}<div><h3 id="pz-h">${esc(p.name)}</h3><span class="role">${esc(p.cls)}, ${esc(p.spec)} · ${esc(p.role)}</span></div><button class="x" type="button" aria-label="Close">✕</button></div>`;
+ h+=`<h4>Why ${p.tier}</h4><table class="bd"><tbody>${z.breakdown.map(([a,v])=>`<tr><td>${esc(a)}</td><td class="${v<0?'neg':'pos'}">${sgn(v,W?1:2)}</td></tr>`).join('')}
+  <tr class="tot"><td>Score</td><td>${z.score.toFixed(W?1:2)}</td></tr></tbody></table>
+  <p class="note">Tiers: ${z.tiers.map(([t,c])=>`${t} from ${c}`).join(', ')}, else D. ${p.tier!==z.auto_tier?`The score alone gives ${z.auto_tier}; the tier on this page was set by hand, and the verdict says why.`:`${z.score.toFixed(W?1:2)} lands in ${tierOf(z.score)}.`}${W?'':' Graded against this raid: no sim for this spec and no ranked kill on Warcraft Logs.'}${z.graded==='world'?' Graded on the world percentile: no sim for this spec.':''}${p.mark_note?` ${esc(p.mark)} ${esc(p.mark_note)}.`:''}</p>`;
+ if(z.rot&&(z.rot.items.length||z.rot.table.length)){const R=z.rot,fn=(n)=>esc(n.split(' ')[0]);
+  h+=`<h4>Rotation improvements</h4><p class="note">${R.peer?(R.top?`The most damage while alive of any ${esc(p.spec)} ${esc(p.cls)} tonight (${fmt(R.my_dps)} DPS); the table sets each ability against the next best, ${esc(R.peer)} (${fmt(R.peer_dps)}).`:`${fmt(R.my_dps)} DPS while alive, against ${fmt(R.peer_dps)} for ${esc(R.peer)}, the ${esc(p.spec)} ${esc(p.cls)} with the most tonight. Biggest gaps first; a tag marks a problem earlier nights had too.`):'Every rotation check this night missed, from the checks table further down.'} Display only: the grade does not change with these.</p>`;
+  if(R.items.length)h+=`<ol class="rot">${R.items.map(i=>`<li class="${i.kind}">${esc(i.t)}${i.tag?` <b class="again">${esc(i.tag.trim())}</b>`:''}</li>`).join('')}</ol>`;
+  else h+='<p class="note">Nothing in the rotation stands out against the checks or the rest of the spec.</p>';
+  if(R.table.length)h+=`<div class="scroll"><table class="ck"><thead><tr><th>Ability</th><th>Casts a minute</th><th>${fn(R.peer)}</th><th>DPS</th><th>${fn(R.peer)}</th></tr></thead><tbody>${R.table.map(([a,mr,pr,md,pd])=>`<tr><td>${esc(a)}</td><td>${mr||'–'}</td><td>${pr||'–'}</td><td class="${md<pd*0.85?'neg':md>pd*1.1?'pos':''}">${md}</td><td>${pd}</td></tr>`).join('')}</tbody></table></div>`}
+ if(z.help&&(z.help.cleanses||z.help.util.length||z.help.offheal)){const e=z.help;
+  const bits=[];if(e.cleanses)bits.push(`${e.cleanses} harmful effects removed`);for(const [k,c,sp] of e.util)bits.push(`${c} ${esc(k.toLowerCase())}${sp?' ('+esc(sp)+')':''}`);if(e.offheal)bits.push(`${fmt(e.offheal)} healing on others`);
+  h+=`<h4>Helping the raid</h4><p class="note">${bits.join(' · ')}. Counted in boss pulls only; cleansing and utility together can add at most 10 points to the score.</p>`}
+ const hasS=pulls.some(u=>u.sim), hasW=pulls.some(u=>u.world);
+ if(hasS){const ss=pulls.filter(u=>u.sim);const best=ss.reduce((a,u)=>u.sim.pct>a.sim.pct?u:a);
+  h+=`<h4>Against their own ceiling</h4><div class="pdnums"><div><b>${Math.round(best.sim.pct)}%</b>best pull (${esc(best.boss)})</div><div><b>${Math.round(ss.reduce((a,u)=>a+u.sim.pct*u.alive,0)/ss.reduce((a,u)=>a+u.alive,0))}%</b>night, weighted by time alive</div><div><b>${fmt(Math.round(ss.reduce((a,u)=>a+u.sim.ceiling,0)/ss.length))}</b>typical ceiling, DPS</div></div>
+  <p class="note">WoWSims Forever, ${esc(p.spec)} ${esc(p.cls)} in this raider's own gear (Armory), preset rotation, one boss for the same length as the pull. ${z.sim_assumed?`Simmed with the consumables and buffs they had: ${esc(z.sim_assumed.text)}; talents: ${esc(z.sim_assumed.talents_text)}. Things the log cannot show (potions, weapon imbues, juju, totems, shouts, boss debuffs) are the sim preset's.`:'Full raid buffs and consumables.'} Movement and mechanics are not in the sim, so 100% is rare.${ss.some(u=>u.sim.pct>100)?' A pull above 100% comes from damage to adds, which a one-boss sim cannot do: it counts as 100% in the grade.':''}</p>`}
+ const hasP=pulls.some(u=>u.potential);
+ if(hasP){const ps=pulls.filter(u=>u.potential);const wsum=ps.reduce((a,u)=>a+u.alive,0);const act=Math.round(ps.reduce((a,u)=>a+u.potential.active*u.alive,0)/wsum);
+  const best=ps.reduce((a,u)=>u.potential.pct>a.potential.pct?u:a);const ks=pulls.filter(u=>u.kill&&u.mana);const ms=pulls.filter(u=>u.mana&&u.mana.per_mana&&u.alive>=60);
+  h+=`<h4>Against their own potential</h4><div class="pdnums"><div><b>${act}%</b>of the night spent casting</div><div><b>${Math.round(best.potential.pct)}%</b>best pull (${esc(best.boss)})</div>${ks.length?`<div><b>${Math.round(ks.reduce((a,u)=>a+u.mana.low,0)/ks.length)}%</b>lowest mana on kills, average</div>`:''}${ms.length?`<div><b>${(ms.reduce((a,u)=>a+u.heal,0)/ms.reduce((a,u)=>a+u.mana.spent,0)).toFixed(1)}</b>healing per mana</div>`:''}</div>
+  <p class="note">From the log: how much of each pull was spent casting, less overhealing above 30%. A healer who ends a kill with half their mana while raiders die had healing left in them. Mana is shown, not graded.</p>`}
+ if(hasW){const ws=pulls.filter(u=>u.world).map(u=>u.world.pct);const best=Math.max(...ws),avg=ws.reduce((a,b)=>a+b,0)/ws.length;
+  h+=`<h4>Against the world</h4><div class="pdnums"><div><b style="color:${wcol(best)}">${Math.floor(best)}</b>best kill percentile</div><div><b style="color:${wcol(avg)}">${Math.floor(avg)}</b>average over ${ws.length} kills</div></div>
+  <p class="note">From Warcraft Logs: ${pulls[0].unit} on each kill against every logged ${esc(p.cls)} of the same spec on that boss. It ranks output only, and kills only. ${S?`Shown as a data point: the grade comes from ${z.graded==='self'?'their own potential':'the sim'} above, not from this.`:'The grade above starts from it and adds small adjustments for early deaths and cleansing.'}</p>`}
+ h+=across(p);
+ if(z.checks&&z.checks.length){
+  h+=`<h4>Rotation checks</h4><p class="note">What the WoWSims Forever rotation for ${esc(p.spec)} ${esc(p.cls)} does, set against what the log shows. Display only: these checks do not change the grade.</p>
+  <div class="scroll"><table class="ck"><thead><tr><th>Check</th><th>This night</th><th>Goal</th><th></th></tr></thead><tbody>${z.checks.map(r=>`<tr><td>${esc(r.check)}<div class="src">${esc(r.src)}</div></td><td class="${r.ok===null?'info':r.ok?'pos':'neg'}">${esc(r.got)}</td><td>${esc(r.goal)}</td><td class="st ${r.ok===null?'info':r.ok?'pos':'neg'}" title="${r.ok===null?'for information':r.ok?'on target':'below the goal'}">${r.ok===null?'·':r.ok?'✓':'✗'}</td></tr>`).join('')}</tbody></table></div>`}
+ h+=`<h4>Every pull</h4><p class="note">Click a pull: its ability breakdown, damage taken and death recap open below the table. Pulls under 40 seconds are resets and are left out.</p>
+ <div class="scroll"><table class="pl"><thead><tr><th>#</th><th>Boss</th><th>Result</th><th>Alive</th><th>${esc(pulls[0]?pulls[0].unit:'DPS')}</th><th>vs median</th><th>Rank</th><th>Idle</th>${hasS?'<th title="Damage per second while alive as a share of their own sim ceiling">Sim</th>':''}${hasP?'<th title="Lowest mana reached">Low mana</th><th>Overheal</th>':''}${hasW?'<th title="Warcraft Logs world percentile, kills only">World</th>':''}<th>Death</th></tr></thead><tbody>${
+  pulls.map((u,i)=>`<tr data-i="${i}" tabindex="0"><td>${i+1}</td><td>${esc(u.boss)}</td><td class="${u.kill?'kill':'wipe'}">${u.kill?'Kill':'Wipe'} ${u.len}s</td><td>${Math.round(100*u.alive/u.len)}%</td><td>${fmt(u.rate)}</td><td class="${u.rel==null?'':u.rel>=1?'pos':'neg'}">${u.rel==null?'–':u.rel.toFixed(2)+'×'}</td><td>${u.rank[0]}/${u.rank[1]}</td><td>${u.idle}%</td>${hasS?`<td>${u.sim?Math.round(u.sim.pct)+'%'+(u.sim.pct>100?'<sup title="Above 100%: damage to adds, which a one-boss sim cannot do. Counted as 100%.">!</sup>':''):'–'}</td>`:''}${hasP?`<td>${u.mana?u.mana.low+'%':'–'}</td><td>${u.overheal!=null?u.overheal+'%':'–'}</td>`:''}${hasW?`<td>${u.world?wtag(u.world):(u.kill?'–':'<span class="late">wipe</span>')}</td>`:''}<td>${u.death?`<span class="${u.death.early?'early':'late'}">${u.death.t}s ${esc(u.death.killer)}</span>`:'–'}</td></tr>`).join('')}</tbody></table></div><div id="pdbox"></div>`;
+ const heal=pulls[0]&&pulls[0].unit==='HPS';
+ const nd=merge(pulls,heal?'hab':'dab');
+ h+=`<h4>The whole night, by ability</h4>`+abil(nd,heal);
+ const others=P.filter(q=>q!==p).sort((x,y)=>(y.parse.role===p.parse.role)-(x.parse.role===p.parse.role)||y.parse.score-x.parse.score);
+ h+=`<h4>Compare with someone</h4><p class="note">Same role first. Pick a pull to line up both graphs and ability tables, or the whole night.</p>
+ <div class="cmpctl"><select id="cmpWho" aria-label="Raider to compare with"><option value="">Choose a raider…</option>${others.map(q=>`<option value="${esc(q.id)}">${esc(q.name)} (${q.tier}, ${esc(q.spec)} ${esc(q.cls)})</option>`).join('')}</select>
+ <select id="cmpPull" aria-label="Pull to compare"><option value="night">The whole night</option>${pulls.map((u,k)=>`<option value="${u.i}">Pull ${k+1}: ${esc(u.boss)} (${u.kill?'kill':'wipe'})</option>`).join('')}</select></div><div id="cmpBox"></div>`;
+ $('pz').innerHTML=h;
+ const rc=()=>{$('cmpBox').innerHTML=cmpBox(p,P.find(q=>q.id===$('cmpWho').value),$('cmpPull').value)};
+ $('cmpWho').onchange=rc;$('cmpPull').onchange=rc;
+ $('pz').querySelector('.x').onclick=()=>$('parse').close();
+ for(const tr of $('pz').querySelectorAll('tr[data-i]')){
+  const go=()=>{const box=$('pdbox'),i=+tr.dataset.i,was=tr.classList.contains('open');
+   for(const o of $('pz').querySelectorAll('tr.open'))o.classList.remove('open');
+   if(was){box.innerHTML='';return}
+   tr.classList.add('open');box.innerHTML=pullDetail(p,pulls[i],i);box.scrollIntoView({block:'start',behavior:'smooth'})};
+  tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+ }
+ $('parse').showModal();$('pz').scrollTop=0;
+};
+for(const b of document.querySelectorAll('.parsebtn'))b.onclick=()=>openParse(b.dataset.id);
+$('parse').addEventListener('click',e=>{if(e.target===$('parse'))$('parse').close()});
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ for(const st of document.querySelectorAll('.stage')){
+  const tl=st.querySelector('.tilt'),bg=st.querySelector('.bgimg');
+  const move=e=>{const r=tl.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+   tl.style.transform=`rotateY(${x*22}deg) rotateX(${-y*16}deg) scale(1.04)`;bg.style.transform=`translate(${x*-14}px,${y*-10}px)`;
+   tl.style.setProperty('--mx',(x+.5)*100+'%');tl.style.setProperty('--my',(y+.5)*100+'%')};
+  const reset=()=>{tl.style.transform='';bg.style.transform=''};
+  st.addEventListener('pointermove',move);st.addEventListener('pointerleave',reset);st.addEventListener('blur',reset);
+ }
+}
+}
+</script>
+<script>
+// one tab per raid night: the published artifact holds each night in its own folder (2026-12-12/ ...) and a
+// nights.json beside them, so adding a night never needs the older pages rebuilt
+(()=>{const here=(location.pathname.match(/(\d{4}-\d{2}-\d{2})\/(index\.html)?$/)||[])[1];if(!here)return;
+ fetch('../nights.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ns=>{if(!ns||!ns.length)return;
+  const nav=document.getElementById('nighttabs');
+  nav.innerHTML='<a href="../index.html"><b>All nights</b><span>index</span></a>'+ns.map(n=>`<a href="../${n.date}/index.html"${n.date===here?' aria-current="page"':''}><b>${n.raid.replace(/[<&]/g,'')}</b><span>${n.label.replace(/[<&]/g,'')}</span></a>`).join('');
+  nav.hidden=false;}).catch(()=>{});})();
+</script>
+</body>
+</html>

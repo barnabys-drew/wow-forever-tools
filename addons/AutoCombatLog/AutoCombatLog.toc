@@ -1,0 +1,5 @@
+## Interface: 16001
+## Title: AutoCombatLog
+## Notes: Turns on the combat log (and Advanced Combat Logging) at every login, so fights can be reviewed later.
+## Version: 1.0
+AutoCombatLog.lua

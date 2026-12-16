@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raid report cards</title>
+<meta name="claude:search" content="An index of raid report cards for a WoW Forever guild, one card per raid night. Each card gives the night's name, date and raid, the bosses killed and wiped on, the raid's average parse and the top three raiders' character models; clicking a card opens that night's full tier list and report.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@900&family=Cinzel:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#09080c;--panel:#15131b;--line:#2a2633;--ink:#ece6d8;--dim:#a8a092;--gold:#e8b75a;--gold2:#fff1c4;--kill:#4fd17a;--wipe:#e0675a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 500px at 50% -10%,rgba(232,183,90,.16),transparent 70%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:1240px;margin:0 auto;padding:0 16px 60px}
+header{text-align:center;padding:48px 0 26px}
+h1{margin:0;font:900 clamp(36px,6.5vw,68px)/1.05 'Cinzel Decorative',Cinzel,serif;background:linear-gradient(180deg,var(--gold2) 10%,var(--gold) 55%,#8a5a16 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000)}
+header p{color:var(--dim);max-width:62ch;margin:12px auto 0}
+.nights{display:grid;gap:22px}
+.night{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#14111a,#0c0b10);box-shadow:0 20px 40px rgba(0,0,0,.45);transition:border-color .2s,transform .2s}
+.night:hover,.night:focus-visible{border-color:var(--gold);transform:translateY(-2px);outline:none}
+.info{padding:26px clamp(16px,3vw,32px)}
+.date{color:var(--gold);font:600 15px Cinzel,serif}
+.night h2{margin:4px 0 2px;font:800 clamp(26px,3.6vw,40px)/1.05 Cinzel,serif;color:var(--gold2)}
+.raid{color:var(--dim)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0}
+.stats b{display:block;font:800 28px/1 Cinzel,serif;color:var(--ink)}
+.stats span{color:var(--dim);font-size:14px}
+.bosses{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bosses li{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.03);border-left:3px solid var(--wipe)}
+.bosses li.k{border-left-color:var(--kill)}
+.bosses em{font-style:normal;font-size:14px;color:var(--wipe);white-space:nowrap}
+.bosses li.k em{color:var(--kill)}
+.open{display:inline-block;margin-top:18px;color:var(--gold);font-weight:600}
+.top{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;background:radial-gradient(500px 260px at 50% 100%,rgba(232,183,90,.18),transparent 70%),#0f0d14;border-left:1px solid var(--line);padding:16px 8px 0}
+.top figure{margin:0;text-align:center}
+.top img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 30%}
+.top figure:first-child{order:2}.top figure:nth-child(2){order:1}.top figure:nth-child(3){order:3}
+.top img{transform:scale(1.3);transform-origin:50% 100%}.top figure:first-child img{transform:scale(1.5)}.top figcaption{position:relative}
+.top figcaption{padding:8px 4px 12px;font-size:14px;color:var(--dim)}
+.top figcaption b{display:block;color:var(--ink);font:600 16px Cinzel,serif}
+.tier{display:inline-block;min-width:1.6em;padding:0 5px;border-radius:4px;font:800 13px/1.5 Cinzel,serif;color:#1a1206;background:var(--t,#999);margin-right:4px}
+.cap{z-index:2;position:absolute;top:12px;left:0;right:0;text-align:center;color:var(--dim);font-size:13px}
+footer{text-align:center;color:var(--dim);font-size:14px;margin-top:34px}
+@media(max-width:760px){.night{grid-template-columns:minmax(0,1fr)}.top{border-left:0;border-top:1px solid var(--line);padding-top:30px}.top img{transform:none}.top figure:first-child img{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.night{transition:none}.night:hover{transform:none}}
+</style></head>
+<body><main>
+<header><h1>Raid report cards</h1><p>Every raid night, graded from the combat log. Pick a night to see its tier list, every raider's card and what to fix next time.</p></header>
+<section class="nights" id="nights"><p style="text-align:center;color:var(--dim)">Loading the nights…</p></section>
+<footer>A tier rates one log, never the person.</footer>
+</main>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const TC={S:'#ff8000',A:'#a335ee',B:'#0070dd',C:'#1eff00',D:'#9d9d9d'};
+const day=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})};
+const card=n=>{
+ const b=n.bosses||[],kills=b.filter(x=>x.kill).length;
+ const boss=b.map(x=>`<li class="${x.kill?'k':''}"><span>${esc(x.n)}</span><em>${x.kill?'Killed':'Not yet'}${x.wipes?` · ${x.wipes} wipe${x.wipes>1?'s':''}`:''}</em></li>`).join('');
+ const top=(n.top||[]).map(t=>`<figure><img src="${esc(n.date)}/img/${esc(t.img)}.webp" alt="${esc(t.n)}" loading="lazy"><figcaption><b><span class="tier" style="--t:${TC[t.t]||'#999'}">${esc(t.t)}</span>${esc(t.n)}</b>${esc(t.s)}</figcaption></figure>`).join('');
+ return `<a class="night" href="${esc(n.date)}/index.html"><div class="info">
+  <div class="date">${esc(day(n.date))}</div><h2>${esc(n.name||n.raid)}</h2><div class="raid">${esc(n.raid)}</div>
+  <div class="stats"><div><b>${kills} of ${b.length}</b><span>bosses killed</span></div><div><b>${esc(n.pulls)}</b><span>pulls</span></div><div><b>${esc(n.raiders)}</b><span>raiders</span></div><div><b>${esc(n.parse)}%</b><span>raid parse</span></div></div>
+  <ul class="bosses">${boss}</ul><span class="open">Open the report →</span></div>
+  <div class="top"><div class="cap">Top of the night</div>${top}</div></a>`;
+};
+fetch('nights.json',{cache:'no-store'}).then(r=>r.json()).then(ns=>{document.getElementById('nights').innerHTML=ns.map(card).join('')})
+ .catch(()=>{document.getElementById('nights').innerHTML='<p style="text-align:center">Could not load the list of nights. <a href="2026-12-13/index.html" style="color:var(--gold)">Open the newest night</a>.</p>'});
+}
+</script>
+</body></html>

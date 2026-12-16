@@ -1,0 +1,12 @@
+[Unit]
+Description=WoW Forever loot watch: sim newly added items against the rogue's Armory gear
+
+[Service]
+Type=oneshot
+ExecStart=%h/.claude/skills/wow-forever-tools/scripts/loot_watch.sh
+# Optional FOREVER_LOOT_WEBHOOK (Discord-compatible). chmod 600: a webhook URL is a password.
+EnvironmentFile=-%h/.config/forever-sim/notify.env
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# The sims keep every core busy for a few minutes; let anything interactive win.
+Nice=10
+IOSchedulingClass=idle

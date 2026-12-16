@@ -1,0 +1,83 @@
+
+/* VOICE: a terse raid reference card, read mid-fight on a second monitor
+   IDEA: the in-game talent window and spellbook, flattened onto one card
+   PICTURE: the three talent trees as 4x7 grids, picked talents lit in blood red with their ranks
+   COLOUR and TYPE: shadow slate ground, bone text, Hemorrhage red accent, steel support; Marcellus titles over Inter
+   LAYOUT: title and verdict, trees across, then setup, opener and priority beside damage share, then rules */
+:root{color-scheme:dark;--bg:#111317;--panel:#1a1d23;--line:#2c313a;--ink:#ece4d6;--dim:#8b8f98;--red:#e0485c;--redbg:#3a1820;--steel:#6f8fb0}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.lede{max-width:68ch;color:var(--ink);margin:14px 0 0}
+.lede b{color:var(--red);font-weight:600}
+.code{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.code code{background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:8px;font-size:14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--red);background:var(--redbg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.trees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tree{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tree h3{font:400 22px/1.1 Marcellus,Georgia,serif;margin:0 0 12px;display:flex;justify-content:space-between}
+.tree h3 span{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(7,auto);gap:6px}
+.t{border:1px solid var(--line);border-radius:7px;padding:6px 6px 5px;font-size:13px;line-height:1.2;color:var(--dim);min-height:52px;display:flex;flex-direction:column;justify-content:space-between}
+.t.on{border-color:var(--red);background:var(--redbg);color:var(--ink)}
+.t .r{font-weight:600;font-size:13px;align-self:flex-end;font-variant-numeric:tabular-nums}
+.t.on .r{color:var(--red)}
+.t.cap{box-shadow:inset 0 0 0 1px var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kit div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kit h4,.side h4{margin:0 0 6px;font-size:13px;color:var(--steel);font-weight:600}
+.kit p{margin:0}
+ol.prio{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+ol.prio li{display:grid;grid-template-columns:11em minmax(0,1fr);gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+ol.prio b{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:19px;color:var(--ink)}
+ol.prio li.key b{color:var(--red)}
+ol.prio span{color:var(--ink)}
+ol.open{list-style:none;margin:0 0 12px;padding:0;counter-reset:s;display:grid;gap:8px}
+ol.open li{counter-increment:s;display:grid;grid-template-columns:2.2em 4.2em minmax(0,1fr);gap:10px;align-items:baseline;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+ol.open li::before{content:counter(s);font-family:Marcellus,Georgia,serif;font-size:20px;color:var(--red)}
+ol.open time{color:var(--steel);font-size:14px;font-variant-numeric:tabular-nums}
+ol.open b{font-weight:600}
+.opennote{color:var(--dim);font-size:14px;margin:0 0 36px;max-width:70ch}
+.bars .row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--steel);border-radius:7px}
+.row.key .bar i{background:var(--red)}
+.row em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.side p{color:var(--dim);font-size:14px}
+ul.rules{margin:0;padding-left:1.1em}ul.rules li{margin:6px 0}
+.note{color:var(--dim);font-size:14px;max-width:80ch}
+.free{margin:0 0 18px;padding:12px 16px;background:var(--redbg);border:1px solid var(--red);border-radius:10px;max-width:80ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chips button{min-height:40px;padding:0 14px;border-color:var(--line);background:var(--panel);font-size:14px}
+.chips button[aria-pressed=true]{border-color:var(--red);background:var(--redbg)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.up{width:100%;border-collapse:collapse;font-size:15px}
+table.up th{text-align:left;font-weight:600;font-size:13px;color:var(--steel);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.up td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.up tr:last-child td{border-bottom:0}
+table.up td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:var(--red);white-space:nowrap}
+table.up td.it b{font-weight:600}
+table.up td small{display:block;color:var(--dim);font-size:13px}
+table.up th.n{text-align:right}
+@media(max-width:600px){table.up .hide{display:none}}
+a.itm{text-decoration:none;font-weight:600;border-bottom:1px dotted currentColor}
+a.itm:hover{border-bottom-style:solid}
+a.itm:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+a.itm.old{font-weight:400}
+.q2{color:#3ad75a}.q3{color:#4c9bff}.q4{color:#c27cff}.q5{color:#ff9a3c}
+.tip{position:fixed;z-index:50;max-width:300px;background:#0b0c12f2;border:1px solid #5d6575;border-radius:6px;padding:9px 11px;font-size:13px;line-height:1.45;color:#fff;pointer-events:none;box-shadow:0 6px 24px #0009}
+.tip .tn{font-size:15px;font-weight:600}
+.tip .ti{color:#ffd100}
+.tip .tk{display:flex;justify-content:space-between;gap:16px}
+.tip .tg{color:#1eff00}
+.tip .tf{color:var(--dim);margin-top:6px;font-size:12px}
+
+@media(max-width:900px){.trees{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.kit{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){ol.prio li{grid-template-columns:minmax(0,1fr);gap:2px}.t{font-size:12px;min-height:46px}ol.open li{grid-template-columns:2em minmax(0,1fr)}ol.open li span{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .6s ease}}

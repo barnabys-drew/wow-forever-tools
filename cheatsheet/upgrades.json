@@ -1,0 +1,873 @@
+{
+ "base": 975.4,
+ "build": "Subtlety Death Mark",
+ "mh": 12940,
+ "oh": 13368,
+ "release": "v1.0.56",
+ "items": [
+  {
+   "dps": 44.7,
+   "id": 278218,
+   "name": "Rumination",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Hyjal Summit",
+   "boss": "Time-Lost Battalion"
+  },
+  {
+   "dps": 40.3,
+   "id": 17068,
+   "name": "Deathbringer",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": 39.9,
+   "id": 278555,
+   "name": "Deepscar Knucklebreaker",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Barrow Deeps",
+   "boss": "Chillhowl"
+  },
+  {
+   "dps": 34.3,
+   "id": 278224,
+   "name": "Yjn'raathma, Sword of the Still Wind",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Hyjal Summit",
+   "boss": "Tracker Stillwind"
+  },
+  {
+   "dps": 29.6,
+   "id": 17075,
+   "name": "Vis'kag the Bloodletter",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": 24.6,
+   "id": 278461,
+   "name": "Secare'alas, Edge of Shattering Skies",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Hyjal Summit",
+   "boss": "Nythus the Dreambound"
+  },
+  {
+   "dps": 21.5,
+   "id": 278935,
+   "name": "Scarletfang Vest",
+   "slot": "CHEST",
+   "replaces": "Cadaverous Armor",
+   "raid": "Barrow Deeps",
+   "boss": "Khalith the Dreadspinner"
+  },
+  {
+   "dps": 18.7,
+   "id": 278220,
+   "name": "Stormwraith's Talon",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Hyjal Summit",
+   "boss": "Sylvestris Dusksong"
+  },
+  {
+   "dps": 17.8,
+   "id": 278509,
+   "name": "Vest of the Lightless Sky",
+   "slot": "CHEST",
+   "replaces": "Cadaverous Armor",
+   "raid": "Hyjal Summit",
+   "boss": "Bandalar"
+  },
+  {
+   "dps": 15.5,
+   "id": 280879,
+   "name": "Grimstitch Chestpiece",
+   "slot": "CHEST",
+   "replaces": "Cadaverous Armor",
+   "raid": "Hyjal Summit",
+   "boss": "The Wild King"
+  },
+  {
+   "dps": 14.6,
+   "id": 278237,
+   "name": "Mask of Festering Madness",
+   "slot": "HEAD",
+   "replaces": "Ragefury Eyepatch",
+   "raid": "Hyjal Summit",
+   "boss": "Ancient of Decay"
+  },
+  {
+   "dps": 11.9,
+   "id": 228165,
+   "name": "Dragonslayer's Javelin",
+   "slot": "RANGED",
+   "replaces": "Ancient Bone Bow",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": 11.5,
+   "id": 280877,
+   "name": "Grimstitch Mask",
+   "slot": "HEAD",
+   "replaces": "Ragefury Eyepatch",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": 9.5,
+   "id": 278930,
+   "name": "Stillwater Striders",
+   "slot": "FEET",
+   "replaces": "Swiftwalker Boots",
+   "raid": "Barrow Deeps",
+   "boss": "Well of Sorrow"
+  },
+  {
+   "dps": 7.5,
+   "id": 278211,
+   "name": "Grovewalker Treads",
+   "slot": "FEET",
+   "replaces": "Swiftwalker Boots",
+   "raid": "Hyjal Summit",
+   "boss": "Bandalar"
+  },
+  {
+   "dps": 7.0,
+   "id": 278433,
+   "name": "Loop of Lingering Echoes",
+   "slot": "FINGER_2",
+   "replaces": "Blackstone Ring",
+   "raid": "Hyjal Summit",
+   "boss": "Gharalis the Abyssal"
+  },
+  {
+   "dps": 6.3,
+   "id": 278449,
+   "name": "Tunic of the Restless",
+   "slot": "CHEST",
+   "replaces": "Cadaverous Armor",
+   "raid": "Hyjal Summit",
+   "boss": "Kathris the Haunted"
+  },
+  {
+   "dps": 6.0,
+   "id": 278480,
+   "name": "Foreststalker Treads",
+   "slot": "FEET",
+   "replaces": "Swiftwalker Boots",
+   "raid": "Hyjal Summit",
+   "boss": "Elder Minderel"
+  },
+  {
+   "dps": 5.8,
+   "id": 18202,
+   "name": "Eskhandar's Left Claw",
+   "slot": "OFF_HAND",
+   "replaces": "Bonescraper",
+   "raid": "Hyjal Summit",
+   "boss": "Bandalar"
+  },
+  {
+   "dps": 5.7,
+   "id": 278308,
+   "name": "Moonsplitter Cord",
+   "slot": "WAIST",
+   "replaces": "Shadowcraft Belt",
+   "raid": "Hyjal Summit",
+   "boss": "Anara Chillwind"
+  },
+  {
+   "dps": 5.0,
+   "id": 278426,
+   "name": "Gloomrunner's Ring",
+   "slot": "FINGER_2",
+   "replaces": "Blackstone Ring",
+   "raid": "Hyjal Summit",
+   "boss": "Old Gloomlurker"
+  },
+  {
+   "dps": 4.5,
+   "id": 273931,
+   "name": "Grimstitch Boots",
+   "slot": "FEET",
+   "replaces": "Swiftwalker Boots",
+   "raid": "Hyjal Summit",
+   "boss": "Tracker Stillwind"
+  },
+  {
+   "dps": 4.5,
+   "id": 18204,
+   "name": "Eskhandar's Pelt",
+   "slot": "BACK",
+   "replaces": "Howler's Furs",
+   "raid": "Barrow Deeps",
+   "boss": "Chillhowl"
+  },
+  {
+   "dps": 4.3,
+   "id": 278311,
+   "name": "Ring of Last Light",
+   "slot": "FINGER_2",
+   "replaces": "Blackstone Ring",
+   "raid": "Hyjal Summit",
+   "boss": "Anara Chillwind"
+  },
+  {
+   "dps": 4.3,
+   "id": 278962,
+   "name": "Omenfur Pelt",
+   "slot": "BACK",
+   "replaces": "Howler's Furs",
+   "raid": "Barrow Deeps",
+   "boss": "Elder Tangleclaw"
+  },
+  {
+   "dps": 3.7,
+   "id": 278503,
+   "name": "Boots of Hidden Tracks",
+   "slot": "FEET",
+   "replaces": "Swiftwalker Boots",
+   "raid": "Hyjal Summit",
+   "boss": "Old Gloomlurker"
+  },
+  {
+   "dps": 3.6,
+   "id": 278271,
+   "name": "Seed of Unreason",
+   "slot": "NECK",
+   "replaces": "Mark of Fordring",
+   "raid": "Hyjal Summit",
+   "boss": "Ancient of Decay"
+  },
+  {
+   "dps": 3.5,
+   "id": 278666,
+   "name": "Crystalstring Hornbow",
+   "slot": "RANGED",
+   "replaces": "Ancient Bone Bow",
+   "raid": "Barrow Deeps",
+   "boss": "Chillhowl"
+  },
+  {
+   "dps": 2.9,
+   "id": 278260,
+   "name": "Wraithfang Knives",
+   "slot": "RANGED",
+   "replaces": "Ancient Bone Bow",
+   "raid": "Hyjal Summit",
+   "boss": "Time-Lost Battalion"
+  },
+  {
+   "dps": 2.3,
+   "id": 278259,
+   "name": "Phantom Commander Cloak",
+   "slot": "BACK",
+   "replaces": "Howler's Furs",
+   "raid": "Hyjal Summit",
+   "boss": "Time-Lost Battalion"
+  },
+  {
+   "dps": 2.0,
+   "id": 278412,
+   "name": "Cloak of the Unerring",
+   "slot": "BACK",
+   "replaces": "Howler's Furs",
+   "raid": "Hyjal Summit",
+   "boss": "Tracker Stillwind"
+  },
+  {
+   "dps": 1.7,
+   "id": 278429,
+   "name": "Dreambound Husk",
+   "slot": "CHEST",
+   "replaces": "Cadaverous Armor",
+   "raid": "Hyjal Summit",
+   "boss": "Nythus the Dreambound"
+  },
+  {
+   "dps": 1.1,
+   "id": 278215,
+   "name": "Drape of the Black Thorn",
+   "slot": "BACK",
+   "replaces": "Howler's Furs",
+   "raid": "Hyjal Summit",
+   "boss": "Bandalar"
+  },
+  {
+   "dps": 1.0,
+   "id": 278939,
+   "name": "The Hanging Thread",
+   "slot": "TRINKET_1",
+   "replaces": "Hand of Justice",
+   "raid": "Barrow Deeps",
+   "boss": "Khalith the Dreadspinner"
+  },
+  {
+   "dps": -0.7,
+   "id": 278936,
+   "name": "Mask of the Dreadmother",
+   "slot": "HEAD",
+   "replaces": "Ragefury Eyepatch",
+   "raid": "Barrow Deeps",
+   "boss": "Khalith the Dreadspinner"
+  },
+  {
+   "dps": -0.8,
+   "id": 278475,
+   "name": "Gorget of Remorse",
+   "slot": "NECK",
+   "replaces": "Mark of Fordring",
+   "raid": "Hyjal Summit",
+   "boss": "Nythus the Dreambound"
+  },
+  {
+   "dps": -0.9,
+   "id": 18205,
+   "name": "Eskhandar's Collar",
+   "slot": "NECK",
+   "replaces": "Mark of Fordring",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": -1.2,
+   "id": 228162,
+   "name": "Deceit",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": -2.5,
+   "id": 278933,
+   "name": "Riptide Pendant",
+   "slot": "NECK",
+   "replaces": "Mark of Fordring",
+   "raid": "Barrow Deeps",
+   "boss": "Well of Sorrow"
+  },
+  {
+   "dps": -2.9,
+   "id": 278921,
+   "name": "Ring of Violet Diamonds",
+   "slot": "FINGER_2",
+   "replaces": "Blackstone Ring",
+   "raid": "Barrow Deeps",
+   "boss": "Amethrax"
+  },
+  {
+   "dps": -3.4,
+   "id": 273930,
+   "name": "Grimstitch Spaulders",
+   "slot": "SHOULDER",
+   "replaces": "Shadowcraft Spaulders",
+   "raid": "Hyjal Summit",
+   "boss": "Kathris the Haunted"
+  },
+  {
+   "dps": -3.5,
+   "id": 278435,
+   "name": "Bands of the Abyss",
+   "slot": "WRIST",
+   "replaces": "Shadowcraft Bracers",
+   "raid": "Hyjal Summit",
+   "boss": "Gharalis the Abyssal"
+  },
+  {
+   "dps": -4.9,
+   "id": 278395,
+   "name": "Band of the Bound Wyrm",
+   "slot": "FINGER_2",
+   "replaces": "Blackstone Ring",
+   "raid": "Hyjal Summit",
+   "boss": "Nythus the Dreambound"
+  },
+  {
+   "dps": -5.2,
+   "id": 278273,
+   "name": "Roostkeeper's Visage",
+   "slot": "HEAD",
+   "replaces": "Ragefury Eyepatch",
+   "raid": "Hyjal Summit",
+   "boss": "Sylvestris Dusksong"
+  },
+  {
+   "dps": -5.2,
+   "id": 278274,
+   "name": "Summitrider Footpads",
+   "slot": "FEET",
+   "replaces": "Swiftwalker Boots",
+   "raid": "Hyjal Summit",
+   "boss": "Sylvestris Dusksong"
+  },
+  {
+   "dps": -5.4,
+   "id": 18203,
+   "name": "Eskhandar's Right Claw",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Hyjal Summit",
+   "boss": "Sylvestris Dusksong"
+  },
+  {
+   "dps": -5.9,
+   "id": 278304,
+   "name": "Prism of Duality",
+   "slot": "TRINKET_1",
+   "replaces": "Hand of Justice",
+   "raid": "Hyjal Summit",
+   "boss": "Anara Chillwind"
+  },
+  {
+   "dps": -6.1,
+   "id": 278514,
+   "name": "Shroud of Bygone Thrones",
+   "slot": "BACK",
+   "replaces": "Howler's Furs",
+   "raid": "Hyjal Summit",
+   "boss": "Old Gloomlurker"
+  },
+  {
+   "dps": -6.3,
+   "id": 278616,
+   "name": "Winterhide Cinch",
+   "slot": "WAIST",
+   "replaces": "Shadowcraft Belt",
+   "raid": "Barrow Deeps",
+   "boss": "Chillhowl"
+  },
+  {
+   "dps": -6.4,
+   "id": 278660,
+   "name": "Twin Fang Mantle",
+   "slot": "SHOULDER",
+   "replaces": "Shadowcraft Spaulders",
+   "raid": "Barrow Deeps",
+   "boss": "Khalith the Dreadspinner"
+  },
+  {
+   "dps": -6.5,
+   "id": 278550,
+   "name": "Regent's Veil",
+   "slot": "BACK",
+   "replaces": "Howler's Furs",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": -6.8,
+   "id": 278455,
+   "name": "Footwraps of Serenity",
+   "slot": "FEET",
+   "replaces": "Swiftwalker Boots",
+   "raid": "Hyjal Summit",
+   "boss": "Council of Thorns"
+  },
+  {
+   "dps": -6.9,
+   "id": 278219,
+   "name": "Featherstorm Longbow",
+   "slot": "RANGED",
+   "replaces": "Ancient Bone Bow",
+   "raid": "Hyjal Summit",
+   "boss": "Sylvestris Dusksong"
+  },
+  {
+   "dps": -7.1,
+   "id": 278294,
+   "name": "Dusksong Dungarees",
+   "slot": "LEGS",
+   "replaces": "Devilsaur Leggings",
+   "raid": "Hyjal Summit",
+   "boss": "Sylvestris Dusksong"
+  },
+  {
+   "dps": -7.9,
+   "id": 17064,
+   "name": "Shard of the Scale",
+   "slot": "TRINKET_1",
+   "replaces": "Hand of Justice",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": -8.0,
+   "id": 278546,
+   "name": "Shockseed Amulet",
+   "slot": "NECK",
+   "replaces": "Mark of Fordring",
+   "raid": "Hyjal Summit",
+   "boss": "Sylvestris Dusksong"
+  },
+  {
+   "dps": -8.5,
+   "id": 278421,
+   "name": "Spaulders of Lost Paths",
+   "slot": "SHOULDER",
+   "replaces": "Shadowcraft Spaulders",
+   "raid": "Hyjal Summit",
+   "boss": "Old Gloomlurker"
+  },
+  {
+   "dps": -8.6,
+   "id": 278270,
+   "name": "Decayer's Drape",
+   "slot": "BACK",
+   "replaces": "Howler's Furs",
+   "raid": "Hyjal Summit",
+   "boss": "Ancient of Decay"
+  },
+  {
+   "dps": -8.8,
+   "id": 278453,
+   "name": "Whisperchain Amulet",
+   "slot": "NECK",
+   "replaces": "Mark of Fordring",
+   "raid": "Hyjal Summit",
+   "boss": "Kathris the Haunted"
+  },
+  {
+   "dps": -9.2,
+   "id": 279512,
+   "name": "Ring of Feral Hunger",
+   "slot": "FINGER_2",
+   "replaces": "Blackstone Ring",
+   "raid": "Barrow Deeps",
+   "boss": "Trash"
+  },
+  {
+   "dps": -10.0,
+   "id": 278390,
+   "name": "Godhunter Grips",
+   "slot": "HANDS",
+   "replaces": "Devilsaur Gauntlets",
+   "raid": "Hyjal Summit",
+   "boss": "Tracker Stillwind"
+  },
+  {
+   "dps": -10.4,
+   "id": 278307,
+   "name": "Starshaper Vestments",
+   "slot": "CHEST",
+   "replaces": "Cadaverous Armor",
+   "raid": "Hyjal Summit",
+   "boss": "Anara Chillwind"
+  },
+  {
+   "dps": -10.5,
+   "id": 278269,
+   "name": "Basaltus' Seal",
+   "slot": "FINGER_2",
+   "replaces": "Blackstone Ring",
+   "raid": "Hyjal Summit",
+   "boss": "Time-Lost Battalion"
+  },
+  {
+   "dps": -10.5,
+   "id": 278419,
+   "name": "Old Gloomlurker Eye",
+   "slot": "TRINKET_1",
+   "replaces": "Hand of Justice",
+   "raid": "Hyjal Summit",
+   "boss": "Old Gloomlurker"
+  },
+  {
+   "dps": -10.5,
+   "id": 278313,
+   "name": "Cowl of Winter's Grace",
+   "slot": "HEAD",
+   "replaces": "Ragefury Eyepatch",
+   "raid": "Hyjal Summit",
+   "boss": "Elder Minderel"
+  },
+  {
+   "dps": -11.1,
+   "id": 278208,
+   "name": "Seed of Eternity",
+   "slot": "TRINKET_1",
+   "replaces": "Hand of Justice",
+   "raid": "Hyjal Summit",
+   "boss": "Bandalar"
+  },
+  {
+   "dps": -12.0,
+   "id": 18813,
+   "name": "Ring of Binding",
+   "slot": "FINGER_2",
+   "replaces": "Blackstone Ring",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": -12.2,
+   "id": 278300,
+   "name": "Astral Bindings",
+   "slot": "WRIST",
+   "replaces": "Shadowcraft Bracers",
+   "raid": "Hyjal Summit",
+   "boss": "Anara Chillwind"
+  },
+  {
+   "dps": -12.6,
+   "id": 17078,
+   "name": "Sapphiron Drape",
+   "slot": "BACK",
+   "replaces": "Howler's Furs",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": -12.7,
+   "id": 278464,
+   "name": "Gloves of Bitter Service",
+   "slot": "HANDS",
+   "replaces": "Devilsaur Gauntlets",
+   "raid": "Hyjal Summit",
+   "boss": "Nythus the Dreambound"
+  },
+  {
+   "dps": -13.0,
+   "id": 278319,
+   "name": "Leggings of the White Summit",
+   "slot": "LEGS",
+   "replaces": "Devilsaur Leggings",
+   "raid": "Hyjal Summit",
+   "boss": "Elder Minderel"
+  },
+  {
+   "dps": -13.4,
+   "id": 278519,
+   "name": "Votive Ring",
+   "slot": "FINGER_2",
+   "replaces": "Blackstone Ring",
+   "raid": "Hyjal Summit",
+   "boss": "Bandalar"
+  },
+  {
+   "dps": -14.1,
+   "id": 278212,
+   "name": "Mantle of the Greatstag",
+   "slot": "SHOULDER",
+   "replaces": "Shadowcraft Spaulders",
+   "raid": "Hyjal Summit",
+   "boss": "Bandalar"
+  },
+  {
+   "dps": -14.5,
+   "id": 280213,
+   "name": "Darkened Apotheosis Signet",
+   "slot": "FINGER_2",
+   "replaces": "Blackstone Ring",
+   "raid": "Hyjal Summit",
+   "boss": "The Wild King"
+  },
+  {
+   "dps": -14.9,
+   "id": 278607,
+   "name": "Auroral Epaulets",
+   "slot": "SHOULDER",
+   "replaces": "Shadowcraft Spaulders",
+   "raid": "Barrow Deeps",
+   "boss": "Chillhowl"
+  },
+  {
+   "dps": -15.1,
+   "id": 278204,
+   "name": "Wildkeeper's Cord",
+   "slot": "WAIST",
+   "replaces": "Shadowcraft Belt",
+   "raid": "Hyjal Summit",
+   "boss": "Bandalar"
+  },
+  {
+   "dps": -15.5,
+   "id": 278542,
+   "name": "Dreamsap Wristguards",
+   "slot": "WRIST",
+   "replaces": "Shadowcraft Bracers",
+   "raid": "Hyjal Summit",
+   "boss": "Elder Minderel"
+  },
+  {
+   "dps": -15.8,
+   "id": 278504,
+   "name": "Gharalis' Nightmare",
+   "slot": "NECK",
+   "replaces": "Mark of Fordring",
+   "raid": "Hyjal Summit",
+   "boss": "Gharalis the Abyssal"
+  },
+  {
+   "dps": -16.3,
+   "id": 278456,
+   "name": "Rootbinder's Boots",
+   "slot": "FEET",
+   "replaces": "Swiftwalker Boots",
+   "raid": "Hyjal Summit",
+   "boss": "Council of Thorns"
+  },
+  {
+   "dps": -16.6,
+   "id": 278264,
+   "name": "Vaelorian's Clutches",
+   "slot": "HANDS",
+   "replaces": "Devilsaur Gauntlets",
+   "raid": "Hyjal Summit",
+   "boss": "Time-Lost Battalion"
+  },
+  {
+   "dps": -17.5,
+   "id": 278929,
+   "name": "Moonmist Mask",
+   "slot": "HEAD",
+   "replaces": "Ragefury Eyepatch",
+   "raid": "Barrow Deeps",
+   "boss": "Well of Sorrow"
+  },
+  {
+   "dps": -17.6,
+   "id": 278317,
+   "name": "Shroud of Vitality",
+   "slot": "BACK",
+   "replaces": "Howler's Furs",
+   "raid": "Hyjal Summit",
+   "boss": "Elder Minderel"
+  },
+  {
+   "dps": -17.9,
+   "id": 278958,
+   "name": "Greatbear Legguards",
+   "slot": "LEGS",
+   "replaces": "Devilsaur Leggings",
+   "raid": "Barrow Deeps",
+   "boss": "Elder Tangleclaw"
+  },
+  {
+   "dps": -18.1,
+   "id": 278442,
+   "name": "Sunken Spaulders",
+   "slot": "SHOULDER",
+   "replaces": "Shadowcraft Spaulders",
+   "raid": "Hyjal Summit",
+   "boss": "Gharalis the Abyssal"
+  },
+  {
+   "dps": -18.6,
+   "id": 278441,
+   "name": "Dreamless Sky Epaulets",
+   "slot": "SHOULDER",
+   "replaces": "Shadowcraft Spaulders",
+   "raid": "Hyjal Summit",
+   "boss": "Gharalis the Abyssal"
+  },
+  {
+   "dps": -19.5,
+   "id": 278209,
+   "name": "Bandalar's Grasp",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Hyjal Summit",
+   "boss": "Bandalar"
+  },
+  {
+   "dps": -20.3,
+   "id": 278250,
+   "name": "Sporebloom Bracers",
+   "slot": "WRIST",
+   "replaces": "Shadowcraft Bracers",
+   "raid": "Hyjal Summit",
+   "boss": "Ancient of Decay"
+  },
+  {
+   "dps": -21.4,
+   "id": 278928,
+   "name": "Manaflow Bracers",
+   "slot": "WRIST",
+   "replaces": "Shadowcraft Bracers",
+   "raid": "Barrow Deeps",
+   "boss": "Well of Sorrow"
+  },
+  {
+   "dps": -23.9,
+   "id": 278414,
+   "name": "Miststalker Leggings",
+   "slot": "LEGS",
+   "replaces": "Devilsaur Leggings",
+   "raid": "Hyjal Summit",
+   "boss": "Old Gloomlurker"
+  },
+  {
+   "dps": -25.9,
+   "id": 279485,
+   "name": "Gloves of Unbound Thought",
+   "slot": "HANDS",
+   "replaces": "Devilsaur Gauntlets",
+   "raid": "Hyjal Summit",
+   "boss": "Ancient of Decay"
+  },
+  {
+   "dps": -30.3,
+   "id": 278668,
+   "name": "The Tangleclaw",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Barrow Deeps",
+   "boss": "Elder Tangleclaw"
+  },
+  {
+   "dps": -33.6,
+   "id": 278947,
+   "name": "Hands of the Ancestors",
+   "slot": "HANDS",
+   "replaces": "Devilsaur Gauntlets",
+   "raid": "Barrow Deeps",
+   "boss": "Elder Tangleclaw"
+  },
+  {
+   "dps": -34.0,
+   "id": 278552,
+   "name": "Grips of Influence",
+   "slot": "HANDS",
+   "replaces": "Devilsaur Gauntlets",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": -34.1,
+   "id": 278551,
+   "name": "Matron's Call",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Onyxia's Lair",
+   "boss": "Onyxia"
+  },
+  {
+   "dps": -34.3,
+   "id": 278430,
+   "name": "Rothide Handguards",
+   "slot": "HANDS",
+   "replaces": "Devilsaur Gauntlets",
+   "raid": "Hyjal Summit",
+   "boss": "Gharalis the Abyssal"
+  },
+  {
+   "dps": -37.9,
+   "id": 278221,
+   "name": "Eventide Blade",
+   "slot": "MAIN_HAND",
+   "replaces": "Dal'Rend's Sacred Charge",
+   "raid": "Hyjal Summit",
+   "boss": "Anara Chillwind"
+  }
+ ]
+}

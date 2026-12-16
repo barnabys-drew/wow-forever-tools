@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: FastLoot
+## Notes: Takes everything from a corpse the moment the loot window opens, like Leatrix Plus "Faster auto loot". /fastloot to turn it on or off.
+## Version: 1.0
+## SavedVariables: FastLootDB
+FastLoot.lua

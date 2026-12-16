@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: BankView
+## Notes: Remembers what is in your bank each time you visit, so you can look through it anywhere. /bank
+## Version: 1.0
+## SavedVariables: BankViewDB
+BankView.lua
