@@ -53,6 +53,8 @@ Ghostly Strike -> Garrote follow-ups, time with nothing cast, and casts and dama
   because the Armory shows whichever spec they logged out in, often their Sub PvP spec (16/6/29). The raid group has
   another rogue: never call `combatlog.read_fights(path, None)` in ad-hoc code, pass `cfg["character"]`.
 - A new log starts at every login: for an earlier session use `--log-dir` on a folder holding a symlink to that log.
+- A fight you didn't record (someone else uploaded it): `scripts/wcl_log.py <warcraftlogs link>` rebuilds the log from
+  the upload, then `fight --log-dir ~/.cache/forever-sim/wcl-logs` (exact damage and casts; failed casts are missing).
 
 ## Live coach during a fight ("start the coach", "coach me tonight")
 

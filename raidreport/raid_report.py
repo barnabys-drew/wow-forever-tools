@@ -3,6 +3,8 @@
 
     raid_report.py                         newest log that has boss encounters
     raid_report.py --log PATH              a specific WoWCombatLog*.txt
+    raid_report.py --from-wcl CODE|URL     a night someone else recorded: rebuilds the log from their Warcraft Logs
+                                           upload (scripts/wcl_log.py) and takes its percentiles from the same report
     raid_report.py --notes nights/example.json   hand-written context and text overrides for that night
     raid_report.py --title "..."           page title
 
@@ -39,6 +41,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 import combatlog as cl  # noqa: E402
 import wcl  # noqa: E402
+import wcl_log  # noqa: E402
 import forever_sim as fs  # noqa: E402
 import spec_sim  # noqa: E402
 sys.path.insert(0, str(HERE))
@@ -166,12 +169,18 @@ AVOIDABLE = {
     1302846: ("Chillhowl", "Snowlder Toss"),
     # Elder Tangleclaw: water totem puddles, 0 to 17 hits per raider (3 raiders took none), 7 of 10 hit.
     1301177: ("Elder Tangleclaw", "Crushing Waters"),
+    # Del'lynar Songwood (12-15, two wipes): the Arcane Images' cascade, 1 to 4 hits on 4 of 10 raiders a pull, none on
+    # the rest.
+    1295641: ("Del'lynar Songwood", "Arcane Cascade"),
 }
 # Left out on purpose, with the reason (revisit when a boss is understood better):
 #   Blizzard (Chillhowl, 1311628), Geode Pulse (Amethrax, 1305867), Flame Nova (Tangleclaw fire totem, 1298920),
 #   Merciless Flood (Well of Sorrow, 1293569): every raider is hit about evenly, so they read as raid-wide pulses.
 #   Rime Slam, Furious Smash, Crystal Breaker, Hydraulic Press, Dreadful Pierce: land on the tanks only.
 #   Ruinous Blight (Khalith add): everyone takes it, and it is dispellable. Power Overwhelming is counted as friendly fire.
+#   Del'lynar Songwood, after only two short wipes on 12-15: Arcane Orb (1295764) hit all ten and killed eight at once,
+#   a raid mechanic; Runic Tempest (1295659), Overflowing Mana (1297905) and Inexorable Advance (1297898) land on one to
+#   three raiders, which may be targeted rather than standing in it. Revisit once the fight is understood.
 AV_CUT = 15.0       # most a raider loses from survival for avoidable damage per second alive, against the raid's average
 AV_FULL = 3.0       # at this multiple of the raid's average avoidable damage rate, the full cut applies (linear from 1x)
 AV_MIN = 5000       # a pull where the (non-tank) raid took less avoidable damage than this in total is not judged
@@ -505,20 +514,23 @@ def buff_table(people: list[dict], encs, timeline) -> dict:
     rows = []
     for o in people:
         g, cells, names = o["guid"], {}, defaultdict(Counter)
+        # only the pulls they were in (the game writes COMBATANT_INFO for each raid member at each pull): someone who
+        # swapped out after the first boss is not short of food on the bosses they weren't there for
+        mine = [e for e in real if g in e["info"]] or real
         for col in BUFF_COLS:
             ap_user = uses_ap(o)
             if (col in ("Intellect", "Spirit", "Wisdom") and o["cls"] not in MANA_CLASSES) or (col == "Might" and not ap_user):
                 cells[col] = None
                 continue
             have = 0
-            for e in real:
+            for e in mine:
                 if col in ("Flask", "Elixir", "Food", "Extras"):
                     got = [CONSUMABLES[i][1] for i in e["info"].get(g, ()) if i in CONSUMABLES and CONSUMABLES[i][0] == col]
                     names[col].update(got)
                     have += bool(got)
                 else:
                     have += had_buff(timeline.get((g, col), []), e["start"])
-            cells[col] = [have, len(real)]
+            cells[col] = [have, len(mine)]
         rows.append({"name": o["name"], "cls": o["cls"], "cells": cells,
                      "used": {c: [n for n, _ in v.most_common()] for c, v in names.items()}})
         o["buffs"] = rows[-1]
@@ -1834,6 +1846,13 @@ METHOD = [
 
 def build(args) -> None:
     log = Path(args.log) if args.log else None
+    if args.from_wcl:
+        code = wcl.report_code(args.from_wcl)
+        try:
+            log = wcl_log.write(code)
+        except wcl.WclError as e:
+            fs.die(str(e))
+        args.wcl = args.wcl or code
     if log is None:
         logdir = Path(fs.load_config().get("log_dir") or fs.DEFAULT_LOG_DIR)
         for p in sorted(logdir.glob("WoWCombatLog*.txt"), key=lambda p: -p.stat().st_mtime):
@@ -1918,7 +1937,8 @@ def build(args) -> None:
         sims = sorted(o["breakdown"][0][1] for o in people if o.get("graded") == "sim")
         raid_scale = sims[len(sims) // 2] if sims else None
         for o in people:
-            blend_grade(o, n_real, ff_max, raid_scale)
+            # early deaths per pull they were in, not per pull of the night (swaps, late arrivals)
+            blend_grade(o, sum(1 for e in real if o["guid"] in e["info"]) or n_real, ff_max, raid_scale)
         people.sort(key=lambda o: -o["score"])
     over = notes.get("players", {})
 
@@ -2112,6 +2132,8 @@ def raid_parse_avg(rec: dict):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--log")
+    ap.add_argument("--from-wcl", metavar="CODE", help="rebuild the night's log from a Warcraft Logs report (code or "
+                    "link) someone else uploaded, then grade it")
     ap.add_argument("--wcl", help="Warcraft Logs report code or link: adds world percentiles for kills "
                                   "(needs scripts/wcl.py credentials)")
     ap.add_argument("--no-wcl", action="store_true", help="don't look the night up on Warcraft Logs")

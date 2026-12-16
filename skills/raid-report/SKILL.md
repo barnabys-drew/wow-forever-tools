@@ -11,7 +11,19 @@ log cannot do: check every claim, add context, and write it honestly.
 
 Arguments: none = the newest log with boss pulls; a date (`2026-12-19`) = the log from that night; a path = that log.
 Logs: `/mnt/d/Battle.net/World of Warcraft/_forever_/Logs/WoWCombatLog-MMDDYY_HHMMSS.txt`. One log can hold PvP too;
-only ENCOUNTER_START..END pulls are graded.
+only ENCOUNTER_START..END pulls are graded. The Warcraft Logs app moves uploaded logs into `Logs/warcraftlogsarchive/`
+(`Archive-WoWCombatLog-...`): look there for older nights; the no-argument search only reads `Logs/`.
+
+**A night you didn't record (or left early):** a Warcraft Logs link or code = build from that upload:
+`raid_report.py --from-wcl CODE|URL`. `scripts/wcl_log.py` fetches the report's events (read-only API, cached in
+`~/.cache/forever-sim/wcl-logs/`) and writes them back out as a WoWCombatLog in the game's own format, so everything
+below works unchanged; percentiles come from the same report. Checked on 12-12 against the real log
+(`wcl_log.py CODE --check REAL_LOG`): damage, healing, casts and damage taken identical for every raider; grades
+within 1 point (one tier change, on a line). What it cannot see: failed casts, and buffs cast *between* fights
+(Warcraft Logs keeps only in-fight events; a buff that comes off without going on is put back on at the first quiet
+moment after its last event, which matched 93% of pull-start buffs), world buffs that never drop. Say on the page
+that the night came from someone else's upload, and whose (the report's owner). The same file works for the rogue
+fight review: `forever_sim.py fight --log-dir ~/.cache/forever-sim/wcl-logs`.
 
 ## Steps
 
