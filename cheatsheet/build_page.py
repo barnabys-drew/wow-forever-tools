@@ -27,6 +27,77 @@ STAT = {0: ("Strength", 1), 1: ("Agility", 1), 2: ("Stamina", 1), 3: ("Intellect
 ORDER = [27, 1, 0, 2, 14, 15, 17, 18, 3, 13, 5, 4, 22, 30, 31, 32, 33, 34]
 
 
+TIP_DIR = Path(os.path.expanduser("~/.cache/forever-sim/tooltips"))
+TIP_MAX_AGE = 7 * 86400  # Blizzard retunes Forever items; refetch weekly
+
+
+def wowhead_effects(iid):
+    """The item's equip / use / chance-on-hit lines as the game words them, from Wowhead's Forever tooltip
+    (cached per item). WoWSims' db.json only has the effect's numbers, not its text. None if it can't be had."""
+    import html as _html
+    import time
+    import urllib.request
+    f = TIP_DIR / f"{iid}.json"
+    tip = None
+    if f.exists() and time.time() - f.stat().st_mtime < TIP_MAX_AGE:
+        tip = json.loads(f.read_text()).get("tooltip")
+    if tip is None:
+        try:
+            req = urllib.request.Request(f"https://nether.wowhead.com/forever/tooltip/item/{iid}",
+                                         headers={"User-Agent": "Mozilla/5.0"})
+            d = json.loads(urllib.request.urlopen(req, timeout=15).read())
+            tip = d.get("tooltip")
+            if tip:
+                TIP_DIR.mkdir(parents=True, exist_ok=True)
+                f.write_text(json.dumps(d))
+            time.sleep(0.3)
+        except Exception as e:  # offline or refused: fall back to the sim's numbers
+            print(f"tooltip {iid}: {e}")
+            if f.exists():
+                tip = json.loads(f.read_text()).get("tooltip")
+    if not tip:
+        return None
+    out = []
+    for span in re.findall(r'<span id="useText\d+"[^>]*>(.*?)</span>', tip, re.S):
+        t = _html.unescape(re.sub(r"<[^>]+>", "", span)).strip()
+        if t:
+            out.append(t)
+    return out or None
+
+
+def _secs(ms):
+    s = ms / 1000
+    return f"{s / 60:g} min" if s >= 60 and s % 60 == 0 else f"{s:g} sec"
+
+
+def sim_effects(it):
+    """Fallback effect lines built from WoWSims' effect fields (buff, stats, duration, proc rate, cooldown)."""
+    out = []
+    for e in it.get("itemEffects") or []:
+        name = re.sub(r"\s*\(\d+\)$", "", e.get("buffName") or "an effect")
+        stats = (e.get("scalingOptions", {}).get("0", {}).get("stats") or {})
+        what = ", ".join(f"+{v:g} {STAT.get(int(k), (f'stat {k}', 1))[0]}" for k, v in stats.items()) or name
+        if e.get("effectDurationMs"):
+            what += f" for {_secs(e['effectDurationMs'])}"
+        if "onUse" in e:
+            cd = e["onUse"].get("cooldownMs")
+            out.append(f"Use: {what}" + (f" ({_secs(cd)} cooldown)" if cd else ""))
+        elif "proc" in e:
+            p = e["proc"]
+            rate = (f"about {p['ppm']:g} per minute" if p.get("ppm") else
+                    f"{p['procChance'] * 100:g}% chance" if p.get("procChance") else "")
+            if p.get("icdMs"):
+                rate += f", {_secs(p['icdMs'])} cooldown"
+            out.append(f"Chance on hit: {what}" + (f" ({rate.lstrip(', ')})" if rate else ""))
+        else:
+            out.append(f"Equip: {what}")
+    return out
+
+
+def effect_lines(iid, it):
+    return wowhead_effects(iid) or sim_effects(it)
+
+
 def card(iid):
     it = db[iid]
     so = it.get("scalingOptions", {}).get("0", {})
@@ -55,7 +126,7 @@ def card(iid):
         sp = it.get("weaponSpeed") or 0
         w = [so["weaponDamageMin"], so["weaponDamageMax"], sp,
              round((so["weaponDamageMin"] + so["weaponDamageMax"]) / 2 / sp, 1) if sp else 0]
-    fx = ["Has an equip or use effect"] if it.get("itemEffects") else []
+    fx = effect_lines(iid, it) if it.get("itemEffects") else []
     return {"n": it["name"], "q": it.get("quality", 3), "k": [x for x in kind if x], "il": so.get("ilvl"),
             "w": w, "st": st, "fx": fx}
 
@@ -375,7 +446,7 @@ function tipHtml(id){const c=C[id];if(!c)return '';const L=[];
  if(c.k.length)L.push(`<div class="tk"><span>${esc(c.k[0])}</span><span>${esc(c.k[1]||'')}</span></div>`);
  if(c.w)L.push(`<div class="tk"><span>${c.w[0]} - ${c.w[1]} Damage</span><span>Speed ${c.w[2].toFixed(2)}</span></div><div>(${c.w[3].toFixed(1)} damage per second)</div>`);
  c.st.forEach(([t,g])=>L.push(`<div class="${g?'tg':''}">${esc(g&&!t.startsWith('Equip')?'Equip: '+t:t)}</div>`));
- c.fx.forEach(t=>L.push(`<div class="tg">${esc(t)} (see Wowhead)</div>`));
+ c.fx.forEach(t=>L.push(`<div class="tg">${esc(t)}</div>`));
  L.push(`<div class="tf">Click to open on Wowhead</div>`);return L.join('');}
 function placeTip(x,y){const r=tipEl.getBoundingClientRect(),m=12;let l=x+16,t=y+16;
  if(l+r.width>innerWidth-m)l=Math.max(m,x-r.width-16);if(t+r.height>innerHeight-m)t=Math.max(m,innerHeight-r.height-m);
