@@ -117,6 +117,13 @@ spec without one falls back to casting time, consumables and mana.
   The boss is the creature named as the encounter, else the enemy that took the most raid damage.
 - **Prot warrior crushes**: boss melee hits on the tank are split by whether Shield Block was up; on 12-12 the tank took 2
   crushes in 507 hits with it up against 37 in 471 without.
+- **On-use trinkets** (`raidreport/trinkets.py`, every class): the gear in each pull's COMBATANT_INFO says what was worn;
+  WoWSims' db.json says which trinkets have an on-use effect, its spell and cooldown. A use is the wearer's cast of that
+  spell (Forever made some, like Blackhand's Breadth, a debuff on the target), else the buff landing on them. Row: used
+  N of M possible (pressed when ready, a press up to 3 s before the pull counts) and the median first press. Only
+  trinkets in `OFFENSIVE` are judged (85% of possible uses, first press within 20 s), with a card bullet; healers' and
+  defensive or mana trinkets are shown, never judged. Grades never move. Add a trinket to `OFFENSIVE` after checking
+  its effect on wowhead.com/forever.
 - Adding a spec: write a function in `checklists.py` returning rows built with `R`, `uptime_row`, `cd_row`, `rate_row`,
   and put it in `CHECKS`. Bullets need `good` and/or `fix` text on the row; `ok=None` rows are information only. When checking a
 night, open a couple of parses: the breakdown rows must add up to the score (the script guarantees it; a mismatch

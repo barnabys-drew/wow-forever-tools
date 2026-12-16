@@ -46,6 +46,10 @@ import forever_sim as fs  # noqa: E402
 import spec_sim  # noqa: E402
 sys.path.insert(0, str(HERE))
 import checklists as ck  # noqa: E402
+import trinkets  # noqa: E402
+
+ck.WATCH_AURAS |= trinkets.buff_names()
+ck.WATCH_CASTS |= trinkets.buff_names()
 
 FEIGN_S = 6.0           # a "death" followed by the raider's own cast or attack this soon was Feign Death
 FEIGN_EVS = {"SPELL_CAST_SUCCESS", "SWING_DAMAGE"}   # a new action: a spell already in flight lands after a real death
@@ -271,6 +275,7 @@ def read_log(path: Path):
                 g = line.split("COMBATANT_INFO,", 1)[1].split(",", 1)[0]
                 tail = line.rstrip().rsplit("[", 1)[1]
                 cur["info"][g] = {int(x) for x in re.findall(r"(?:Player-[^,]+|Creature-[^,]+|0{16}),(\d+)", tail)}
+                cur["gear"][g] = trinkets.gear(line)
                 continue
             p = cl.parse_line(line, year)
             if not p:
@@ -288,7 +293,7 @@ def read_log(path: Path):
                                                  "tl": Counter(), "tlh": Counter(),   # 5 s buckets
                                                  # (seconds in, mana, max mana) on each cast, and mana spent
                                                  "mana": [], "spent": 0, "swings": []}),
-                       "deaths": [], "names": {}, "info": {},
+                       "deaths": [], "names": {}, "info": {}, "gear": {},
                        # cures: removals per (raider, type); hits/full: tracked debuff applications, and those that
                        # ran their whole length; on: live tracked debuffs; totem: type -> (time, raider)
                        "tgt": Counter(), "tgt_name": {},
@@ -1121,6 +1126,10 @@ def write_text(o: dict, everyone: list[dict], pulls: int) -> dict:
             (good if r["dm_gap"] <= 13 else fix).append(f"Death Mark about every {r['dm_gap']:.0f} seconds")
         if not c.get("Preparation"):
             fix.append("Preparation never used")
+    if o["cls"] == "Rogue":  # rogue bullets come from rogue_extras, not the checklist: add the trinket ones here
+        tr = [x for x in o.get("checks") or [] if x["check"].endswith("(on-use trinket)")]
+        good += [x["good"] for x in tr if x["ok"] and x["good"]][:1]
+        fix += [x["fix"] for x in tr if x["ok"] is False and x["fix"]]
     if o["cls"] != "Rogue" and o.get("checks"):
         cg, cf = ck.bullets([x for x in o["checks"] if not x["check"].endswith(" rank")])
         good += cg
@@ -1873,7 +1882,8 @@ def build(args) -> None:
     bosses = [boss_guids(e) for e in real]
     ranks = rank_checks(people)
     for o in people:
-        o["checks"] = ck.checklist(o, real, track, people, bosses) + ranks.get(o["guid"], [])
+        o["checks"] = ck.checklist(o, real, track, people, bosses) + ranks.get(o["guid"], []) \
+            + trinkets.rows(ck.Ctx(o, real, track, people, bosses), o, real)
     code = args.wcl or notes.get("wcl")
     world = None
     if not code and wcl.read_creds().get(wcl.KEYS["id"]) and not args.no_wcl:
