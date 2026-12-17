@@ -43,6 +43,10 @@ SPECS = {
     ("Mage", "Arcane"): {"dir": "mage/dps", "spec": "mage", "apl": "apls/arcane.apl.json",
                          "talents": "050205223101311531-5500003-003", "donor": "shaman/elemental/defaults.siml",
                          "distance": 20},
+    # Fire: the preset Fire rotation (deepFire) and Fire talents (presets.ts 'Fire'), first played on 12-16
+    ("Mage", "Fire"): {"dir": "mage/dps", "spec": "mage", "apl": "apls/deepFire.apl.json",
+                       "talents": "0502052001001-55500001230133031-003", "donor": "shaman/elemental/defaults.siml",
+                       "distance": 20},
     ("Warrior", "Fury"): {"dir": "warrior/dps", "spec": "dps_warrior", "apl": "apls/fury.apl.json",
                           "talents": "30303213002-050530045122100231", "donor": "paladin/retribution/defaults.siml",
                           "distance": 5},
@@ -234,9 +238,13 @@ def rogue_siml(data: fs.Data, ch: dict, spec: str, seconds: float, iterations: i
     presets = {b["name"]: b for b in data.presets()}
     want = {"Subtlety Death Mark": "Subtlety Death Mark", "Assassination": "Asn Muti", "Mutilate": "Asn Muti",
             "Combat": "Combat SS/BS"}.get(spec, spec)
+    eq = {i["slot"]: i for i in ch["items"]}
+    if want == "Combat SS/BS" and want not in presets:
+        # since v1.0.5x Combat is two presets: Backstab with a dagger in the main hand, Sinister Strike otherwise
+        dagger = (data.items.get(eq["MAIN_HAND"]["id"]) or {}).get("weaponType") == 2
+        want = "Combat BS" if dagger else "Combat SS"
     if want not in presets:
         raise KeyError(f"no rogue preset for {spec}")
-    eq = {i["slot"]: i for i in ch["items"]}
     mh = fs.Weapon(data, eq["MAIN_HAND"]["id"], eq["MAIN_HAND"].get("enchant"), "")
     oh = fs.Weapon(data, eq["OFF_HAND"]["id"], eq["OFF_HAND"].get("enchant"), "")
     s = fs.build_siml(data, ch, talents or presets[want]["talents"], presets[want]["backstab"][0], mh, oh, iterations)
@@ -473,10 +481,12 @@ def adjust(siml: str, setup: dict) -> tuple[str, dict]:
 
 
 def ceiling_detail(name: str, cls: str, spec: str, seconds: float, iterations: int = 2000, region: str = "us",
-                   setup: dict | None = None) -> dict:
+                   setup: dict | None = None, swap: dict | None = None) -> dict:
     """{"dps", "assumed"}: the raider's DPS ceiling as that spec for a fight of that length, with their own Armory
     talents when they are plausibly the spec played, and with `setup` (consumables and class buffs they had, from
-    the log) in place of the preset's. `assumed` says what was used."""
+    the log) in place of the preset's. `assumed` says what was used. `swap` ({Armory slot: item id}, e.g.
+    {"TRINKET_2": 13968}) sims the raider with those items in place of their own; a weapon keeps the raider's enchant
+    on that slot, so the number is the item's alone (raid report gear suggestions)."""
     data = _data()
     slug = "-".join(name.replace("-", " ").split()[:2]).lower()
     if slug not in _ARMORY:
@@ -484,6 +494,13 @@ def ceiling_detail(name: str, cls: str, spec: str, seconds: float, iterations: i
     ch = _ARMORY[slug]
     if not ch:
         raise RuntimeError(f"no Armory data for {name}")
+    if swap:
+        own = {i["slot"]: i for i in ch["items"]}
+        items = [i for i in ch["items"] if i["slot"] not in swap]
+        for slot, iid in swap.items():
+            ench = own.get(slot, {}).get("enchant") if slot in ("MAIN_HAND", "OFF_HAND", "RANGED") else None
+            items.append({"slot": slot, "id": int(iid), **({"enchant": ench} if ench else {})})
+        ch = {**ch, "items": items}
     preset = None
     if cls == "Rogue":
         want = {"Subtlety Death Mark": "Subtlety Death Mark", "Assassination": "Asn Muti", "Mutilate": "Asn Muti",
@@ -502,7 +519,7 @@ def ceiling_detail(name: str, cls: str, spec: str, seconds: float, iterations: i
         assumed.update(said)
     wd = fs.CACHE_DIR / "runs" / "spec"
     wd.mkdir(parents=True, exist_ok=True)
-    tag = f"{slug}-{spec.lower().replace(' ', '')}-{round(seconds)}-{hashlib.sha1(json.dumps(setup, sort_keys=True).encode()).hexdigest()[:6]}"
+    tag = f"{slug}-{spec.lower().replace(' ', '')}-{round(seconds)}-{hashlib.sha1(json.dumps([setup, swap], sort_keys=True).encode()).hexdigest()[:6]}"
     return {"dps": fs.run_sim(data, siml, wd, tag), "assumed": assumed}
 
 

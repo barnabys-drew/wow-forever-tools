@@ -33,6 +33,7 @@ import shutil
 import statistics as st
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict, deque
 from pathlib import Path
@@ -47,6 +48,8 @@ import spec_sim  # noqa: E402
 sys.path.insert(0, str(HERE))
 import checklists as ck  # noqa: E402
 import trinkets  # noqa: E402
+import peers  # noqa: E402
+import gear_tips  # noqa: E402
 
 ck.WATCH_AURAS |= trinkets.buff_names()
 ck.WATCH_CASTS |= trinkets.buff_names()
@@ -64,6 +67,14 @@ MISSED_CURE = 0.10     # healer who could remove a debuff type that hit the raid
 # Boss debuffs by dispel type, checked on wowhead.com/forever/spell=<id>. The log names what was dispelled, not its type,
 # so a debuff that someone dispels but is missing here is printed as a warning to add.
 DEBUFF_TYPE = {1292328: "Poison",      # Ruinous Blight (Broodweaver Arrax), 15 s
+               # the 2026-12-16 raid (Bandalar .. Priestess of the Eclipse): types from what removed them in the
+               # log, Remove Curse (2782, 475) for curses, Dispel Magic (988) for magic
+               1272973: "Curse",       # Ruination
+               1289435: "Curse",       # Tortured Mind
+               1271351: "Magic",       # Lunar Mark
+               1271352: "Magic",       # Umbral Mark
+               1270650: "Magic",       # Lunar Fire
+               1270651: "Magic",       # Umbral Fire
                # Hyjal Summit, 2026-12-13 (types from wowhead.com/forever/spell=<id>)
                1258971: "Disease",     # Mycosis
                1290729: "Magic",       # Fel Kindling
@@ -176,6 +187,22 @@ AVOIDABLE = {
     # Del'lynar Songwood (12-15, two wipes): the Arcane Images' cascade, 1 to 4 hits on 4 of 10 raiders a pull, none on
     # the rest.
     1295641: ("Del'lynar Songwood", "Arcane Cascade"),
+    # The 2026-12-16 raid, first night (all 9 killed). Non-tank hits, 18 non-tanks:
+    # Ancient of Decay: frontal breath, 5 of 18 hit (top 8.2k), the rest none.
+    1258572: ("Ancient of Decay", "Rotting Breath"),
+    # Ancient of Decay: the Fungus adds burst, 7 of 18 hit.
+    1315458: ("Ancient of Decay", "Spore Explosion"),
+    # Time-Lost Battalion: Vaelorian's fire on the ground, 11 of 18, top 19.5k against a median 9.5k.
+    1313148: ("Time-Lost Battalion", "Fel Fire"),
+    # Time-Lost Battalion: thrown boulders, 11 of 18, top 10.6k against a median 2.6k.
+    1291088: ("Time-Lost Battalion", "Boulder Toss"),
+    # Sylvestris and Stormwraith: Sylvestris's ground volley, 5 of 18. (1323243 is a trash ranger's, not the boss's.)
+    1272606: ("Sylvestris and Stormwraith", "Rain of Arrows"),
+    # Kathris the Haunted: vents, mostly on melee; 13 of 18, top 20.1k against a median 1.5k.
+    1289433: ("Kathris the Haunted", "Shadow Vent"),
+    # Left out on 12-16: Thorns Aura (Bandalar; the price of hitting him in melee), Heaven's Wrath and Storm Leap and
+    # Ricochet (13 to 17 of 18 hit, spread), Rotting Spit (Gharalis; targeted), every Priestess ability (Umbral/Lunar
+    # Venting, Starfall, Cascade hit 16 to 18 of 18; the Marks are dispellable), Gruesome Wail, Boiling Scream, Haunt.
 }
 # Left out on purpose, with the reason (revisit when a boss is understood better):
 #   Blizzard (Chillhowl, 1311628), Geode Pulse (Amethrax, 1305867), Flame Nova (Tangleclaw fire totem, 1298920),
@@ -283,7 +310,7 @@ def read_log(path: Path):
             t, f = p
             ev = f[0]
             if ev == "ENCOUNTER_START" and len(f) > 4:
-                cur = {"start": t, "boss": f[2], "group": int(f[4] or 0),
+                cur = {"start": t, "boss": f[2], "eid": int(f[1]) if f[1].isdigit() else None, "group": int(f[4] or 0),
                        "P": defaultdict(lambda: {"dmg": 0, "heal": 0, "heal_other": 0, "over": 0, "taken": 0, "death": None, "down": [],
                                                  "casts": Counter(), "ct": [], "ff": 0,
                                                  # per ability: [amount, hits, crits, misses]; overheal per heal
@@ -307,7 +334,8 @@ def read_log(path: Path):
                 continue
             if ev == "ENCOUNTER_END" and cur is not None:
                 cur.update(end=t, kill=len(f) > 5 and f[5] == "1")
-                encs.append(cur)
+                if not 0 < cur["group"] < 10:   # a 5-man dungeon run the same night is not graded
+                    encs.append(cur)
                 cur = None
                 continue
             if len(f) < 9:
@@ -802,11 +830,12 @@ def strengths(o: dict, everyone: list[dict]) -> list[str]:
     of their class tonight, a best pull well above their night, coming prepared, never dying early, staying busy."""
     out = []   # (strength, text)
     sims = [u for u in o["pulls"] if u.get("sim")]
-    if sims and o.get("parse_pct") is not None:
+    sp = o.get("sim_pct", o.get("parse_pct"))
+    if sims and sp is not None:
         best = max(sims, key=lambda u: u["sim"]["pct"])
         b = min(100, round(best["sim"]["pct"]))
-        if b >= o["parse_pct"] + 8:
-            out.append((b - o["parse_pct"], f"Best pull {b}% of their own sim ceiling, on {best['boss']}: that pace is there"))
+        if b >= sp + 8:
+            out.append((b - sp, f"Best pull {b}% of their own sim ceiling, on {best['boss']}: that pace is there"))
     peers = [x for x in everyone if x is not o and x["cls"] == o["cls"] and x["spec"] == o["spec"]
              and x["role"] == o["role"]]
     mc, md, ma = _per_min(o)
@@ -1000,10 +1029,12 @@ def action_plan(o: dict, n: int) -> list[str]:
     failed = [x for x in o.get("checks") or [] if x.get("ok") is False and x.get("fix")
               and not x["check"].endswith(" rank")]
     if pp is not None and sims:
+        sp = round(o.get("sim_pct", pp))
         best = min(100, max(u["sim"]["pct"] for u in sims))
-        pts = BLEND["parse"] * max(0, best - pp)
+        # the sim is half the parse once peers are blended in
+        pts = BLEND["parse"] * max(0, best - sp) * ((1 - PEER_W) if o.get("peer") else 1)
         if pts >= 2 and failed:
-            plan.append((pts, f"Damage: the best pull ran at {best:.0f}% of the sim and the night at {pp}%; every pull at "
+            plan.append((pts, f"Damage: the best pull ran at {best:.0f}% of the sim and the night at {sp}%; every pull at "
                               f"that pace is about +{pts:.0f} points. Start with: {failed[0]['fix']}" + again(f"check:{failed[0]['check']}")))
             failed = failed[1:]
     plan.sort(key=lambda x: -x[0])
@@ -1106,7 +1137,8 @@ def write_text(o: dict, everyone: list[dict], pulls: int) -> dict:
         good.append(f"{ints} casts interrupted in boss pulls")
     if T["ff"] > 15000:
         worst = sorted(everyone, key=lambda x: -x["tot"]["ff"]).index(o) + 1
-        fix.append(f"{k(T['ff'])} damage put onto our own raid (rank {worst}): spread out when your debuff stacks climb")
+        fix.append(f"{k(T['ff'])} damage put onto our own raid (rank {worst}): move away from the raid while you carry "
+                   "a debuff that hurts those near you (Power Overwhelming on Well of Sorrow, Reeking Miasma on Gharalis)")
     bad = sorted((u for u in o["pulls"] if (u["av"].get("x") or 0) >= 2.0 and u["av"]["dmg"] >= 8000),
                  key=lambda u: -u["av"]["x"])
     seen_b = set()
@@ -1118,18 +1150,21 @@ def write_text(o: dict, everyone: list[dict], pulls: int) -> dict:
         fix.append(f"Took {u['av']['x']:.0f}x the raid's avoidable damage on {u['boss']}: {what}")
     r = o.get("rogue") or {}
     up = r.get("up", {})
+    sub = o.get("spec") not in ("Combat", "Assassination", "Mutilate")   # the rows below are the Subtlety build's
     if up:
         g, rp, sd = up.get("Garrote", 0), up.get("Rupture", 0), up.get("Slice and Dice", 0)
-        (good if g >= 0.8 else fix).append(f"Garrote up about {g * 100:.0f}% (a perfect rogue holds about 97%)")
+        if sub:
+            (good if g >= 0.8 else fix).append(f"Garrote up about {g * 100:.0f}% (a perfect rogue holds about 97%)")
         (good if sd >= 0.8 else fix).append(f"Slice and Dice up about {sd * 100:.0f}% (perfect is about 94%)")
         if r.get("dm_gap"):
             (good if r["dm_gap"] <= 13 else fix).append(f"Death Mark about every {r['dm_gap']:.0f} seconds")
-        if not c.get("Preparation"):
+        if sub and not c.get("Preparation"):
             fix.append("Preparation never used")
     if o["cls"] == "Rogue":  # rogue bullets come from rogue_extras, not the checklist: add the trinket ones here
-        tr = [x for x in o.get("checks") or [] if x["check"].endswith("(on-use trinket)")]
+        tr = [x for x in o.get("checks") or [] if x["check"].endswith("(on-use trinket)")
+              or x["check"].startswith(("Trinket: ", "Weapon: "))]
         good += [x["good"] for x in tr if x["ok"] and x["good"]][:1]
-        fix += [x["fix"] for x in tr if x["ok"] is False and x["fix"]]
+        fix += [x["fix"] for x in tr if x["ok"] is not True and x["fix"]]
     if o["cls"] != "Rogue" and o.get("checks"):
         cg, cf = ck.bullets([x for x in o["checks"] if not x["check"].endswith(" rank")])
         good += cg
@@ -1176,7 +1211,7 @@ def armory(full: str) -> dict | None:
         return json.loads(meta.read_text())
     d.mkdir(parents=True, exist_ok=True)
     try:
-        html = fs.http(fs.ARMORY_PAGE.format(lang="us", region="us", slug=slug),
+        html = fs.http(fs.ARMORY_PAGE.format(lang="us", region="us", slug=urllib.parse.quote(slug)),
                        headers={"User-Agent": "Mozilla/5.0 (forever-sim)"}).decode("utf-8", "replace")
         m = "var characterProfileInitialState = "
         state, _ = json.JSONDecoder().raw_decode(html[html.index(m) + len(m):])
@@ -1346,7 +1381,9 @@ def sim_ceilings(people: list[dict], night: str, real: list[dict], timeline) -> 
 def sim_grade(o: dict, n: int) -> bool:
     """Grade one raider on damage per second while alive as a share of their own sim ceiling, averaged over the
     night's pulls weighted by time alive. False when they have no simmed pull."""
-    us = [u for u in o["pulls"] if u.get("sim")]
+    # a pull a damage dealer spent healing (more healing than damage) is not a damage pull: left out (design decision, 2026-12-16)
+    healed = [u for u in o["pulls"] if u.get("sim") and o["role"] == "Damage" and u["heal"] > u["dmg"]]
+    us = [u for u in o["pulls"] if u.get("sim") and u not in healed]
     if not us:
         return False
     w = sum(u["alive"] for u in us)
@@ -1355,13 +1392,26 @@ def sim_grade(o: dict, n: int) -> bool:
     # the old note:
     # sim's): it counts as 100, never more, and the page says so
     base = sum(min(100.0, u["sim"]["pct"]) * u["alive"] for u in us) / w
+    o["sim_pct"] = round(base, 1)
     over = [u for u in us if u["sim"]["pct"] > 100]
     nk = len(o["early"])
     dpen = min(W_EARLY_CAP, W_EARLY * nk)
     rows = [[f"Share of their own sim ceiling: damage per second while alive on {len(us)} pull"
              f"{'s' if len(us) != 1 else ''}, against a sim of the same {o['spec']} {o['cls']} in their own gear, "
              "with the talents, consumables and class buffs they had, for the same fight length, weighted by time alive"
-             + (f" ({len(over)} pull{'s' if len(over) != 1 else ''} above 100%, from damage to adds the one-boss sim cannot do, counted as 100%)" if over else ""), base],
+             + (f" ({len(over)} pull{'s' if len(over) != 1 else ''} above 100%, from damage to adds the one-boss sim cannot do, counted as 100%)" if over else "")
+             + (f"; {len(healed)} pull{'s' if len(healed) != 1 else ''} spent healing left out" if healed else ""), base]]
+    pe = o.get("peer")
+    if pe:
+        # half the sim, half "players like you" on Warcraft Logs (design decision, 2026-12-16: the sim never fights a mechanic)
+        rows[0][0] = f"Sim {base:.0f}: " + rows[0][0]
+        base = (1 - PEER_W) * base + PEER_W * pe["pct"]
+        rows[0] = [f"Parse = {1 - PEER_W:g} × sim + {PEER_W:g} × players like you. " + rows[0][0]
+                   + f". Players like you {pe['pct']:.0f}: the share of Warcraft Logs' ranked kills by the same spec, "
+                     f"at an item level within {peers.ILVL:g} and a fight length within {peers.LENGTH * 100:.0f}%, "
+                     f"that their kills beat ({pe['kills']} kill{'s' if pe['kills'] != 1 else ''}, about {pe['n']:,} "
+                     f"comparable kills each)", base]
+    rows = [rows[0],
             [f"Early deaths: {nk} × {W_EARLY:g} (at most {W_EARLY_CAP:g})", -dpen]]
     rows.extend(help_rows(o, n))
     cb = o["help_bonus"]
@@ -1462,6 +1512,7 @@ def avoid_scores(out: dict) -> None:
 
 
 BLEND = {"parse": 0.55, "survival": 0.30, "prep": 0.15}
+PEER_W = 0.5   # the parse's share from "players like you" (peers.py) where a raider has it; the sim keeps the rest
 FF_CUT = 15.0       # most a raider loses from survival for damage dumped on the raid (Power Overwhelming), at the raid's worst
 
 
@@ -1560,8 +1611,11 @@ def blend_verdict(o: dict, n: int) -> str:
     sims = [u for u in o["pulls"] if u.get("sim")]
     if kind == "sim" and sims:
         best = max(sims, key=lambda u: u["sim"]["pct"])
-        head = (f"{pp}% of their own sim ceiling, best pull {min(100, round(best['sim']['pct']))}% on {best['boss']}"
+        head = (f"{round(o.get('sim_pct', pp))}% of their own sim ceiling, best pull {min(100, round(best['sim']['pct']))}% on {best['boss']}"
                 + (" (damage to adds pushes a pull past a one-boss sim)" if best["sim"]["pct"] > 100 else "") + ".")
+        if o.get("peer"):
+            head += (f" Against players like them on Warcraft Logs (same spec, similar item level and fight length) "
+                     f"their kills beat {o['peer']['pct']:.0f}%; the parse is the two halved, {pp}.")
     elif kind == "self":
         head = f"Cast for {pp}% of the night, less any heavy overhealing."
     elif kind == "raid":
@@ -1624,7 +1678,7 @@ def blend_grade(o: dict, n: int, ff_max: float, raid_scale: float | None = None)
     fe = [max((cells.get(c) or [0, 1])[0] for c in ("Flask", "Elixir")) / max(1, (cells.get("Elixir") or [0, 1])[1])]
     food = (cells.get("Food") or [0, 1])
     prep = 100 * (fe[0] + food[0] / max(1, food[1])) / 2
-    what = {"sim": "share of own sim ceiling", "self": "time spent casting", "world": "world percentile",
+    what = {"sim": "half sim, half players like you" if o.get("peer") else "share of own sim ceiling", "self": "time spent casting", "world": "world percentile",
             "raid": f"no sim or upload for this spec: output against the raid median, scaled so the median is "
                     f"{raid_scale:.0f}" if raid_scale else "raid"}[o["graded"]]
     rows = [[f"Parse ({what}): {base:.0f} × {BLEND['parse']:g}", BLEND["parse"] * base],
@@ -1649,6 +1703,13 @@ def blend_grade(o: dict, n: int, ff_max: float, raid_scale: float | None = None)
 # The scoring's version history, newest first: (version, date, what changed). Shown at the bottom of every page.
 # Add an entry whenever the scoring changes.
 VERSIONS = [
+    ("9", "17 Dec 2026", "Every damage spec simmed", [
+        "Every damage spec WoWSims has is now simmed (Balance, Feral, Enhancement, Shadow, Fire, Combat, hunters, "
+        "warlocks)",
+        "A pull a damage dealer spent healing no longer counts against their damage",
+        "Five-man dungeon runs on a raid night are no longer graded",
+        "New, not graded: on-use trinket checks, and trinket and weapon tips from the top players on Warcraft Logs",
+    ]),
     ("8", "13 Dec 2026", "Fix: mages no longer \"beat\" their sim", [
         "Mages' sims ran out of mana on long fights, so real mages scored over 100%",
         "Mana users' sims now get the paladins' Judgement of Wisdom when the boss had it, as in the real fight",
@@ -1688,7 +1749,7 @@ VERSIONS = [
 ]
 
 
-def blend_method() -> list[str]:
+def blend_method(people: list[dict] = ()) -> list[str]:
     """The method notes for the blended tier, in the order a curious reader needs them."""
     util = ", ".join(f"{k.lower()} {v:g}" for k, v in UTIL_W.items())
     return [
@@ -1699,7 +1760,13 @@ def blend_method() -> list[str]:
         "own talents (the spec's standard talents when the Armory shows another spec), against one boss for the same "
         f"length of fight. Pulls are weighted by time alive; anyone alive under {SIM_MIN_ALIVE:g} seconds is left out. "
         "Mana users' sims get a paladin's Judgement of Wisdom on the boss when the log shows it on that pull. A pull above "
-        "100% comes from damage to adds, which a one-boss sim cannot do, and counts as 100%.",
+        "100% comes from damage to adds, which a one-boss sim cannot do, and counts as 100%. A pull a damage dealer "
+        "spent healing (more healing than damage) is left out.",
+        *([f"Players like you: the sim never moves or dodges, so the parse is {1 - PEER_W:g} sim and {PEER_W:g} how "
+            "each kill compares on Warcraft Logs with ranked kills of the same boss by the same spec, at a similar item "
+            "level and fight length."] if any(o.get("peer") for o in people) else []),
+        "Gear tips (not graded): the trinkets the top 100 kills of your spec on these bosses wear on Warcraft Logs, "
+        "and for melee their main hand per boss, simmed in your own gear; a tip shows when the sim gains 1% or more.",
         "Parse, healers: no sim models how much damage a raid took, so it is the share of each pull spent casting, less "
         f"overhealing above {HEAL_OVER_OK:g}%, weighted by time alive.",
         f"Tier = parse × {BLEND['parse']:g} + survival × {BLEND['survival']:g} + preparation × {BLEND['prep']:g}, plus "
@@ -1935,6 +2002,20 @@ def build(args) -> None:
     n_real = len([e for e in encs if e["end"] - e["start"] >= REAL_PULL])
     if not args.no_sim:
         sim_ceilings(people, night.strftime("%Y-%m-%d"), real, timeline)
+    if args.peers and wcl.read_creds().get(wcl.KEYS["id"]):
+        # off by default (design decision, 2026-12-17): Warcraft Logs lists only the top 2,000 kills of a spec per boss, and
+        # most of our raiders rank below that, so only a few raiders (mostly tanks) would get the figure
+        for w_ in peers.annotate(people, real):
+            print(f"warning: {w_}", file=sys.stderr)
+    if wcl.read_creds().get(wcl.KEYS["id"]) and not args.no_gear_tips:
+        seen_w = set()
+        for o in people:
+            r_, w2 = gear_tips.rows(o, real)
+            o["checks"] = (o.get("checks") or []) + r_
+            for w_ in w2:
+                if w_ not in seen_w:
+                    seen_w.add(w_)
+                    print(f"warning: {w_}", file=sys.stderr)
     for o in people:
         if args.no_sim or not (sim_grade(o, n_real) or heal_grade(o, n_real)):
             if world:
@@ -2012,7 +2093,8 @@ def build(args) -> None:
                                 "offheal": round(o.get("offheal", 0)) if o["role"] != "Healer" else 0},
                        "rot": o.get("rot"),
                        "checks": [{k_: v for k_, v in r_.items() if k_ not in ("good", "fix")} for r_ in o["checks"]]},
-             "parse_pct": o.get("parse_pct"), "parse_kind": o.get("graded"), "world_avg": o.get("world_avg")}
+             "parse_pct": o.get("parse_pct"), "parse_kind": o.get("graded"), "world_avg": o.get("world_avg"),
+             "sim_pct": o.get("sim_pct"), "peer": o.get("peer")}
         art = armory(o["full"])
         if art:
             shutil.copy(ARMORY_CACHE / "-".join(o["full"].split("-")[:2]).lower() / "model.webp", site / "img" / f"{p['id']}.webp")
@@ -2082,7 +2164,7 @@ def build(args) -> None:
            if prev and prev.get("raid_parse") is not None and (cur_avg := hist[nkey]["raid_parse"]) is not None else []),
         "how": how, "players": players, "killers": notes.get("killers", kl[:10]),
         "lessons": notes.get("lessons", []), "versions": [list(v) for v in VERSIONS],
-        "method": blend_method() if args.blend else (SIM_METHOD if smode else WORLD_METHOD if wmode else METHOD),
+        "method": blend_method(people) if args.blend else (SIM_METHOD if smode else WORLD_METHOD if wmode else METHOD),
         "buffs": {**buffs, "note": (BUFFS_NOTE.replace("Buffs are shown here, not graded.", "Flask or battle elixir, "
                                     "and food, count for preparation in the grade; the other columns are shown, not "
                                     "graded.") if args.blend else notes.get("buffs_note", BUFFS_NOTE)),
@@ -2129,7 +2211,8 @@ def night_record(people: list, encs: list, n_real: int) -> dict:
         rec[o["full"]] = {"name": o["name"], "tier": o["tier"], "score": round(o["score"], 2), "parse": o.get("parse_pct"),
                           "kind": o.get("graded"), "world": o.get("world_avg"), "early": len(o["early"]),
                           "pulls": len(o["pulls"]), "kills": sum(1 for u in o["pulls"] if u["kill"]),
-                          "survival": o.get("survival"), "prep": o.get("prep"), "spec": o["spec"], "cls": o["cls"],
+                          "survival": o.get("survival"), "prep": o.get("prep"), "sim_pct": o.get("sim_pct"),
+                          "peer": (o.get("peer") or {}).get("pct"), "spec": o["spec"], "cls": o["cls"],
                           "role": o["role"], "boss": boss, "bossw": bossw, "issues": issues_of(o)}
     return rec
 
@@ -2147,6 +2230,11 @@ def main() -> None:
     ap.add_argument("--wcl", help="Warcraft Logs report code or link: adds world percentiles for kills "
                                   "(needs scripts/wcl.py credentials)")
     ap.add_argument("--no-wcl", action="store_true", help="don't look the night up on Warcraft Logs")
+    ap.add_argument("--peers", action="store_true",
+                    help="blend in the comparison with Warcraft Logs players at a similar item level (off: the top "
+                         "2,000 cut-off leaves most raiders without one)")
+    ap.add_argument("--no-peers", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--no-gear-tips", action="store_true", help="skip the trinket and weapon tips (Warcraft Logs)")
     ap.add_argument("--no-sim", action="store_true", help="don't sim ceilings; grade on world percentiles")
     ap.add_argument("--no-blend", dest="blend", action="store_false",
                     help="tier from the parse alone, not parse 55%%, survival 30%%, preparation 15%% (the default)")

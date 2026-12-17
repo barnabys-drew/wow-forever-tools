@@ -159,7 +159,9 @@ def token() -> str:
     return t["access_token"]
 
 
-def query(q: str, variables: dict | None = None) -> dict:
+def query(q: str, variables: dict | None = None, strict: bool = False) -> dict:
+    """The query's data. With strict, any error the API reports (some come with partial data, such as "no database
+    points remaining" on rankings) raises instead of returning what was filled in."""
     tok, last = token(), None
     for url in API_URLS:
         req = urllib.request.Request(url, data=json.dumps({"query": q, "variables": variables or {}}).encode(),
@@ -178,6 +180,8 @@ def query(q: str, variables: dict | None = None) -> dict:
             continue
         if out.get("errors"):
             last = "; ".join(x.get("message", "?") for x in out["errors"])
+            if strict:
+                raise WclError(f"Warcraft Logs refused part of the query: {last}")
             if out.get("data"):
                 return out["data"]
             continue
@@ -215,10 +219,12 @@ def find_report(start_ms: int, end_ms: int, raiders: list[str], boss_names: list
           masterData { actors(type: "Player") { name } } fights(killType: Encounters) { name } } } } }"""
     best, pages, hits = None, (10 if user_id else FIND_PAGES), []
     for page in range(1, pages + 1):
-        v = {"s": start_ms, "e": end_ms, "p": page, "z": zone}
+        v = {"s": start_ms, "e": end_ms, "p": page}
         if user_id:
-            v["u"] = int(user_id)
-        R = query(q % (25 if user_id else 100), v)["reportData"]["reports"]
+            v["u"] = int(user_id)     # any zone: a new raid has its own zone id
+        elif zone:
+            v["z"] = zone
+        R = query(q % (25 if user_id else 100), v, strict=True)["reportData"]["reports"]
         for r in R["data"]:
             have = {_key(a["name"]) for a in ((r.get("masterData") or {}).get("actors") or [])}
             n = len(want & have)

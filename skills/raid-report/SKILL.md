@@ -140,7 +140,8 @@ Grades ask "how close did you get to your own best?" (design decision, 2026-12-1
    C 60. Simmable: every rogue preset, Ret and Prot paladin, Elemental shaman, Arcane mage, Fury, Arms and Prot
    warrior, and since 2026-12-16 Enhancement shaman, Balance and Feral (cat) druid, Shadow priest, Marksmanship, Beast
    Mastery and Survival hunter, and Affliction, Demonology and Destruction warlock, so every damage dealer is measured
-   against their own ceiling. Only healers and bear tanks are left without one. Try one by hand:
+   against their own ceiling. Fire mage since 12-16; Combat rogue maps to the "Combat BS" preset with a dagger main
+   hand, else "Combat SS" (WoWSims split "Combat SS/BS" in two). Only healers and bear tanks are left without one. Try one by hand:
    `spec_sim.py "First Last" "Paladin Retribution" 255`.
    When WoWSims ships a new spec, add it to `SPECS` in `spec_sim.py`; check that `build()` gives it an `encounter`
    (one without never got its fight length: Prot paladin and Prot warrior ceilings were wrong until 2026-12-16).
@@ -171,6 +172,44 @@ utility but still no cleansing credit. The Why table gets one "Utility:" row lis
 kinds from 3). Interrupts on friendly targets and everything outside a pull (duels, PvP, out-of-combat res) are
 ignored. On 12-12 no boss cast anything interruptible, so interrupts and purges were zero: expect them to matter on
 caster-heavy bosses. Do not credit raid buffs or totems already in the buffs grid.
+
+### Players like you (OFF by default, `--peers`)
+
+Design decision, 2026-12-17: off. Most of our raiders rank below the 2,000 kills Warcraft Logs lists per boss and spec
+(about 3,000 ranked), and a kill below the cut-off can't be placed: the peers' share among the unlisted kills is
+unknown (lower item levels sit there), and Warcraft Logs' own percentile with the listed share just returns that
+percentile. With the honest rule (no figure below the cut-off, and none for a raider with any such kill) only 1 of 8 on
+12-12 had one, mostly tanks (small lists), which moved them 5 to 10 points over everyone else. An earlier version
+counted every unlisted kill as slower and inflated grades (four Ret paladins all 84.6 on 12-13). Worth retrying if
+splitting the rankings by server (`serverSlug`) gets each list under 2,000. What follows is how it works when on.
+
+Design decision, 2026-12-16: the sim never moves or dodges, so a damage dealer's or tank's parse is half the sim and half
+"players like you" (`raidreport/peers.py`, `PEER_W` in raid_report.py): each kill against Warcraft Logs' ranked kills
+of the same boss by the same spec, at an item level within 1 and a fight length within 25%, on damage over the whole
+fight (the site's measure). Kills only; without 20 comparable kills, or on wipes, the sim stands alone. A pull a
+damage dealer spent healing (more healing than damage) is left out of both halves.
+- The site's lists stop at 2,000 kills, best first, with no item-level filter. A list is read only down to the
+  night's slowest kill on it; every kill below is counted from `totalParses` (any report's rankings give it), with the
+  share of peers among the slower kills read. Checked on Well of Sorrow Balance: 40 against the site's own 41.
+- Item level barely predicts DPS in Forever (r 0.16, nearly everyone 60 to 62); fight length predicts more (r -0.35).
+- Rankings pages draw on a "database points" allowance besides the hourly 1000 points: about 200 pages an hour, after
+  which the API answers "no database points remaining". The lists are cached a week in
+  `~/.cache/forever-sim/wcl/peers/`; a build that is refused grades the rest on the sim alone and says so in a warning,
+  so fill the cache first (rebuild each hour into a scratch folder with `--history` on a temp file) and build the real
+  night once no warning is left. `--no-peers` turns it off.
+- Asking each entry's gear (`includeCombatantInfo`) used the allowance up after about 30 lists: gear for trinket and
+  weapon suggestions must be fetched for the top few only.
+
+### Gear tips from the top players (not graded)
+
+`raidreport/gear_tips.py` (design decision, 2026-12-16), information rows in each damage dealer's and tank's checks, with a card
+bullet when the sim finds a gain: the trinkets the top 100 kills of their spec wear on the night's bosses; a popular
+one (20%+) they don't wear, simmed in their own gear in place of each of theirs (`spec_sim.ceiling_detail(swap=...)`),
+shown as "worth getting" at +1% or more and as "not worth chasing" below; when the top 5 press the on-use trinkets
+they wear (casts from those kills' own reports); and for melee, the main hand the top bring to each boss, priced on
+that boss's kill length (one row per weapon, gains averaged over the bosses). Gear comes from page 1 of the rankings with `includeCombatantInfo` (one page per boss and
+spec, cached a week in `~/.cache/forever-sim/wcl/topgear/`); sims are cached in `raids/gear-sims.json`. Example: 69% of top Balance druids wore Weakness Analyzer on one night, but
+in one raider's gear it simmed +3 DPS, so no tip.
 
 ### Parse badge and the blend
 

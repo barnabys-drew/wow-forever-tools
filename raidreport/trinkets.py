@@ -41,9 +41,9 @@ OFFENSIVE = {
 GEAR_ITEM = re.compile(r"\((\d+),(\d+),\(([\d,]*)\),\([^()]*\),\([^()]*\)\)")
 
 
-def gear(line: str) -> list[tuple[int, int]]:
-    """[(item id, first enchant)] for the 19 slots of a COMBATANT_INFO line (0 = empty)."""
-    return [(int(i), int(e.split(",")[0] or 0)) for i, _, e in GEAR_ITEM.findall(line)]
+def gear(line: str) -> list[tuple[int, int, int]]:
+    """[(item id, first enchant, item level)] for the 19 slots of a COMBATANT_INFO line (0 = empty)."""
+    return [(int(i), int(e.split(",")[0] or 0), int(il)) for i, il, e in GEAR_ITEM.findall(line)]
 
 
 _DB: dict | None = None

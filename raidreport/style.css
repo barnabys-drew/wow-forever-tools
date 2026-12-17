@@ -29,7 +29,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 60px}
  filter:drop-shadow(0 3px 0 rgba(0,0,0,.75)) drop-shadow(0 0 10px rgba(0,0,0,.35))}
 .banner .rank{font:700 clamp(8px,.95vw,11px)/1.2 Cinzel,serif;color:#1a1206;background:rgba(255,241,196,.88);padding:3px 5px;border-radius:3px;margin-top:6px}
 .banner .tassel{position:absolute;bottom:-22px;left:50%;width:4px;height:30px;margin-left:-2px;background:linear-gradient(#e8b75a,#6b4511)}
-.lineup{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,2.4vw,30px) clamp(10px,2vw,24px);align-items:flex-end;perspective:1000px}
+.lineup{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(44px,5vw,64px) clamp(10px,2vw,24px);align-items:flex-end;perspective:1000px}
 .stage{--w:clamp(140px,20vw,236px);width:var(--w);text-decoration:none;color:inherit;display:block;outline:none}
 .tier[data-t=S] .stage{--w:clamp(190px,30vw,330px)}
 .tilt{position:relative;aspect-ratio:3/4;transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform}
