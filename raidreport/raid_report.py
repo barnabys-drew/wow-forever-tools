@@ -2142,10 +2142,29 @@ def build(args) -> None:
            "roles": [{**role_text(r), **notes.get("role_text", {}).get(r, {})}
                      for r in roles_present]}
     if args.blend:
-        how["lead"] = (f"Each tier blends three things: the parse ({BLEND['parse']:.0%}), survival "
-                       f"({BLEND['survival']:.0%}: early deaths, and damage dumped on our own raid) and preparation "
-                       f"({BLEND['prep']:.0%}: a battle elixir or flask, and food, on each pull), plus the cleansing "
-                       "bonus. The parse badge beside each tier is the raw number on its own. " + how["lead"])
+        # the blend replaced "parse, then points off per death" (scoring v6/v7): say what it really adds up
+        how["lead"] = (f"Each tier blends three things: the parse ({BLEND['parse']:.0%}, the badge beside each tier), "
+                       f"survival ({BLEND['survival']:.0%}: early deaths, damage dumped on our own raid, and avoidable "
+                       f"boss damage taken above the raid's average) and preparation ({BLEND['prep']:.0%}: a battle "
+                       f"elixir or flask, and food, on each pull). On top, up to {W_CURE_CAP:g} points for helping the "
+                       "raid (cleansing, interrupts, battle res, Innervate and the like), and a healer loses "
+                       f"{W_MISSED:g} for a debuff type their class can remove and never did. "
+                       + notes.get("how_lead", "A grade rates what one night's combat log shows, not the person. The "
+                                   "log sees some roles far better than others, so read each one with that in mind."))
+        parse_of = {"sim": "Damage per second while alive on every pull, as a share of what a sim of the same spec in "
+                           "their own gear does over the same length of fight. That share is the parse; the tier adds "
+                           "survival, preparation and helping the raid. Their world percentile is shown, not graded.",
+                    "self": "The share of each pull spent casting, less overhealing above 30% (healing nobody "
+                            "needed). That is the parse; the tier adds survival, preparation, cleansing, and the "
+                            "missed-cure cut. Mana use and their world percentile are shown, not graded.",
+                    "tank": "Damage per second while alive against a sim of the same tank spec in their own gear. "
+                            "That is the parse; the tier adds survival, preparation and helping the raid (tanks get "
+                            "no cleansing credit)."}
+        for r, rt in zip(roles_present, how["roles"]):
+            g = {o.get("graded") for o in people if o["role"] == r}
+            key = "self" if "self" in g else "tank" if r == "Tank" and "sim" in g else "sim" if "sim" in g else None
+            if key and "uses" not in notes.get("role_text", {}).get(r, {}):
+                rt["uses"] = parse_of[key]
     data = {
         "title": args.title or notes.get("title", "Raid report card"),
         "intro": notes.get("intro", f"{night:%A %d %B}, {len(people)} raiders, read straight from the combat log. "
