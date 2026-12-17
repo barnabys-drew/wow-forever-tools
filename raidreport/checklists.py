@@ -14,6 +14,8 @@ scripts/check_ref_sim.py):
                  Holy Strike 5.8/min, Hammer of Wrath 2.0/min
   Elemental      Flame Shock 91%, Searing Totem 98%, Elemental Mastery 2 in 240 s, Lightning Bolt 21.9/min
   Arcane mage    Arcane Power and Presence of Mind 2 in 240 s, Arcane Wrath 4.8/min, Fire Blast 5.5/min, Evocation at <10% mana
+  Combat rogue   Slice and Dice 92%, Blade Flurry 2.7 in 240 s (120 s cooldown), Garrote 8% (opener only, so not a check)
+  Sub DM rogue   Garrote 97%, Slice and Dice 94%, Preparation (Subtlety only)
 Cooldown lengths are the shortest gaps between casts in the 2026-12-12 log (Arcane Power 182 s, Holy Shield 10 s ...).
 Resto druid and Holy priest have no sim (the healing models are stubbed or absent): their goals are our own, and the rows
 say so.
@@ -43,7 +45,7 @@ WATCH_CASTS = {
     "Chain Lightning", "Lightning Bolt", "Seal of Fury", "Seal of Command", "Seal of Righteousness", "Renew",
     "Prayer of Healing", "Shoot", "Rejuvenation", "Regrowth", "Last Stand", "Shield Wall", "Lay on Hands", "Divine Shield",
     "Pyroblast", "Fireball", "Frostbolt", "Scorch", "Arcane Blast", "Arcane Missiles", "Holy Shock", "Lesser Healing Wave",
-    "Healing Wave", "Chain Heal", "Riptide", "Restore Mana",
+    "Healing Wave", "Chain Heal", "Riptide", "Restore Mana", "Blade Flurry", "Adrenaline Rush",
     "Replenish Mana", "Dark Rune", "Demonic Rune", "Healing Potion", "Nature's Swiftness",
 }
 MANA_ITEMS = ("Restore Mana", "Replenish Mana", "Dark Rune", "Demonic Rune", "Evocation", "Innervate", "Mana Tide Totem")
@@ -472,17 +474,34 @@ def holy_priest(c):
 
 
 def rogue(c):
+    """Each rogue spec against its own preset's rotation. Subtlety Death Mark keeps Garrote up and uses Preparation;
+    Combat opens with Garrote once (sim 8%) and has no Preparation, so those checks belong to Subtlety only."""
     r = c.o.get("rogue") or {}
-    up, rows = r.get("up", {}), []
-    s = "rogue rotation of the Subtlety Death Mark sim"
-    for nm_, goal, perfect in (("Garrote", 0.8, "97%"), ("Rupture", None, ""), ("Slice and Dice", 0.8, "94%")):
-        if nm_ in up:
-            rows.append(R(f"{nm_} up", pct(up[nm_]), f"{pct(goal)} or more (perfect {perfect})" if goal else "information",
-                          (up[nm_] >= goal) if goal else None, s))
-    if r.get("dm_gap"):
-        rows.append(R("Death Mark cadence", f"every {r['dm_gap']:.0f} s", "13 s or less", r["dm_gap"] <= 13, s))
-    rows.append(R("Preparation used", str(c.o["tot"]["casts"].get("Preparation", 0)), "at least once",
-                  bool(c.o["tot"]["casts"].get("Preparation", 0)), s))
+    up, rows, spec = r.get("up", {}), [], c.spec
+    if spec == "Subtlety Death Mark":
+        s = "rogue rotation of the Subtlety Death Mark sim"
+        for nm_, goal, perfect in (("Garrote", 0.8, "97%"), ("Rupture", None, ""), ("Slice and Dice", 0.8, "94%")):
+            if nm_ in up:
+                rows.append(R(f"{nm_} up", pct(up[nm_]), f"{pct(goal)} or more (perfect {perfect})" if goal else "information",
+                              (up[nm_] >= goal) if goal else None, s))
+        if r.get("dm_gap"):
+            rows.append(R("Death Mark cadence", f"every {r['dm_gap']:.0f} s", "13 s or less", r["dm_gap"] <= 13, s))
+        rows.append(R("Preparation used", str(c.o["tot"]["casts"].get("Preparation", 0)), "at least once",
+                      bool(c.o["tot"]["casts"].get("Preparation", 0)), s))
+    elif spec == "Combat":
+        s = "rogue rotation of the Combat SS/BS sim"
+        if "Slice and Dice" in up:
+            rows.append(R("Slice and Dice up", pct(up["Slice and Dice"]), f"{pct(0.8)} or more (sim 92%)",
+                          up["Slice and Dice"] >= 0.8, s + ": keeps Slice and Dice up, sim 92%"))
+        rows.append(cd_row(c, "Blade Flurry on cooldown", "Blade Flurry", 120, 0.7, s + ": cast on cooldown, sim 2.7 in 240 s"))
+        if c.count("Adrenaline Rush"):
+            rows.append(cd_row(c, "Adrenaline Rush on cooldown", "Adrenaline Rush", 300, 0.7, s + ": cast on cooldown"))
+    else:
+        # no trustworthy sim reference for this spec yet (the Asn Muti preset needs daggers): numbers only, no goals
+        s = f"no checklist for {spec or 'this'} rogue yet: shown as information"
+        for nm_ in ("Rupture", "Slice and Dice"):
+            if nm_ in up:
+                rows.append(R(f"{nm_} up", pct(up[nm_]), "information", None, s))
     return rows
 
 

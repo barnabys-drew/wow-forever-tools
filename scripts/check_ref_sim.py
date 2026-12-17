@@ -39,7 +39,8 @@ def main() -> None:
     ch = fs.fetch_armory_page("us", "-".join(who.split()[:2]).lower())
     wd = fs.CACHE_DIR / "runs" / "spec"
     wd.mkdir(parents=True, exist_ok=True)
-    d = fs.run_sim(data, ss.build(data, ch, cls, spec, secs, ITER), wd, f"ref-{who.split()[0].lower()}-{spec.lower()}", full=True)
+    siml = ss.rogue_siml(data, ch, spec, secs, ITER) if cls == "Rogue" else ss.build(data, ch, cls, spec, secs, ITER)
+    d = fs.run_sim(data, siml, wd, f"ref-{who.split()[0].lower()}-{spec.lower()}", full=True)
     nm = names()
     pl = d["raidMetrics"]["parties"][0]["players"][0]
 

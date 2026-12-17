@@ -1155,14 +1155,16 @@ def write_text(o: dict, everyone: list[dict], pulls: int) -> dict:
         g, rp, sd = up.get("Garrote", 0), up.get("Rupture", 0), up.get("Slice and Dice", 0)
         if sub:
             (good if g >= 0.8 else fix).append(f"Garrote up about {g * 100:.0f}% (a perfect rogue holds about 97%)")
-        (good if sd >= 0.8 else fix).append(f"Slice and Dice up about {sd * 100:.0f}% (perfect is about 94%)")
+        if sub or o.get("spec") == "Combat":   # Assassination's preset barely uses Slice and Dice: no goal there
+            (good if sd >= 0.8 else fix).append(f"Slice and Dice up about {sd * 100:.0f}% (the sim holds about "
+                                                f"{94 if sub else 92}%)")
         if r.get("dm_gap"):
             (good if r["dm_gap"] <= 13 else fix).append(f"Death Mark about every {r['dm_gap']:.0f} seconds")
         if sub and not c.get("Preparation"):
             fix.append("Preparation never used")
     if o["cls"] == "Rogue":  # rogue bullets come from rogue_extras, not the checklist: add the trinket ones here
         tr = [x for x in o.get("checks") or [] if x["check"].endswith("(on-use trinket)")
-              or x["check"].startswith(("Trinket: ", "Weapon: "))]
+              or x["check"].startswith(("Trinket: ", "Weapon: ", "Blade Flurry", "Adrenaline Rush"))]
         good += [x["good"] for x in tr if x["ok"] and x["good"]][:1]
         fix += [x["fix"] for x in tr if x["ok"] is not True and x["fix"]]
     if o["cls"] != "Rogue" and o.get("checks"):
