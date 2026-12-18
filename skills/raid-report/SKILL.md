@@ -145,6 +145,14 @@ Grades ask "how close did you get to your own best?" (design decision, 2026-12-1
    `spec_sim.py "First Last" "Paladin Retribution" 255`.
    When WoWSims ships a new spec, add it to `SPECS` in `spec_sim.py`; check that `build()` gives it an `encounter`
    (one without never got its fight length: Prot paladin and Prot warrior ceilings were wrong until 2026-12-16).
+   **Boss weighting** (`raidreport/boss_factor.py`, 2026-12-17): the sim is Patchwerk, so each pull's share is
+   divided by that boss's factor: the top 10 kills of the spec on Warcraft Logs (page 1, gear_tips.top_gear, full
+   gear kept), each simmed in their own gear on the preset talents for their kill length; their median real/sim on
+   the boss over the median of those across the night's bosses (at least 4). Relative on purpose: top players beat
+   their own sim on most bosses (world buffs, adds), so the raw figure would just make grades harsher. 12-16: Bandalar
+   1.14 to 1.64 by spec, Battalion and Gharalis 0.87 to 0.95; parses moved 1 to 4 points. Cached in
+   `raids/boss-factors.json`; a refused Warcraft Logs query leaves that spec on the raw share for the build (warning),
+   so fill the cache first. `--no-boss-factor` turns it off.
 2. **Own potential (healers).** No sim models the damage a raid took (WoWSims' priest healer heals 9 dummies that
    never take damage; Resto druid is stubbed, Resto shaman disabled; checked 2026-12-13). So from the log: share of
    each pull spent casting, less overhealing above 30%, weighted by time alive, same tiers. Mana (lowest point,

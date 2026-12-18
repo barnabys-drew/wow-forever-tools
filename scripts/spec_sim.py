@@ -481,7 +481,7 @@ def adjust(siml: str, setup: dict) -> tuple[str, dict]:
 
 
 def ceiling_detail(name: str, cls: str, spec: str, seconds: float, iterations: int = 2000, region: str = "us",
-                   setup: dict | None = None, swap: dict | None = None) -> dict:
+                   setup: dict | None = None, swap: dict | None = None, ch: dict | None = None) -> dict:
     """{"dps", "assumed"}: the raider's DPS ceiling as that spec for a fight of that length, with their own Armory
     talents when they are plausibly the spec played, and with `setup` (consumables and class buffs they had, from
     the log) in place of the preset's. `assumed` says what was used. `swap` ({Armory slot: item id}, e.g.
@@ -489,9 +489,10 @@ def ceiling_detail(name: str, cls: str, spec: str, seconds: float, iterations: i
     on that slot, so the number is the item's alone (raid report gear suggestions)."""
     data = _data()
     slug = "-".join(name.replace("-", " ").split()[:2]).lower()
-    if slug not in _ARMORY:
-        _ARMORY[slug] = fs.fetch_armory_page(region, slug)
-    ch = _ARMORY[slug]
+    if ch is None:   # `ch` given: gear from elsewhere (a Warcraft Logs ranking, boss_factor.py), not the Armory
+        if slug not in _ARMORY:
+            _ARMORY[slug] = fs.fetch_armory_page(region, slug)
+        ch = _ARMORY[slug]
     if not ch:
         raise RuntimeError(f"no Armory data for {name}")
     if swap:

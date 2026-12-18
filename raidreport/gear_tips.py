@@ -69,6 +69,8 @@ def top_gear(eid: int, cls: str, spec: str) -> list[dict]:
     wspec = peers.SPEC_WCL.get(spec, spec)
     f = CACHE / f"{eid}-{cls}-{wspec}.json.gz".replace(" ", "_")
     d = _load(f)
+    if d is not None and "full" not in d:
+        d = None      # cached before full gear was kept (boss_factor sims the top players in it)
     if d is None:
         if peers._REFUSED:
             raise wcl.WclError(peers._REFUSED[0])
@@ -79,11 +81,15 @@ def top_gear(eid: int, cls: str, spec: str) -> list[dict]:
                  and it.get("id")}
             out.append({"name": x["name"], "amount": x["amount"], "seconds": x["duration"] / 1000,
                         "code": (x.get("report") or {}).get("code"), "fight": (x.get("report") or {}).get("fightID"),
-                        "gear": g})
-        d = {"top": out}
+                        "gear": g,
+                        # every slot, [item id, permanent enchant], in the game's slot order (boss_factor.py)
+                        "all": {k: [int(it["id"]), int(it.get("permanentEnchant") or 0)]
+                                for k, it in enumerate(x.get("gear") or []) if it.get("id")}})
+        d = {"top": out, "full": True}
         _save(f, d)
     # JSON keeps the slot numbers as text
-    return [{**t, "gear": {int(k): v for k, v in t["gear"].items()}} for t in d["top"]]
+    return [{**t, "gear": {int(k): v for k, v in t["gear"].items()},
+             "all": {int(k): v for k, v in (t.get("all") or {}).items()}} for t in d["top"]]
 
 
 def press_times(e: dict, spell_ids: list[int]) -> dict[int, list[float]]:

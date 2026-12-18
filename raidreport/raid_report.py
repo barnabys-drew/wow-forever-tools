@@ -50,6 +50,7 @@ import checklists as ck  # noqa: E402
 import trinkets  # noqa: E402
 import peers  # noqa: E402
 import gear_tips  # noqa: E402
+import boss_factor  # noqa: E402
 
 ck.WATCH_AURAS |= trinkets.buff_names()
 ck.WATCH_CASTS |= trinkets.buff_names()
@@ -1393,7 +1394,9 @@ def sim_grade(o: dict, n: int) -> bool:
     # as 100, never more, and the page says so. Was: mana the sim lacked (Judgement of Wisdom, now simmed); the rest of
     # the old note:
     # sim's): it counts as 100, never more, and the page says so
-    base = sum(min(100.0, u["sim"]["pct"]) * u["alive"] for u in us) / w
+    adj = [u for u in us if "adj" in u["sim"]]
+    raw = sum(min(100.0, u["sim"]["pct"]) * u["alive"] for u in us) / w
+    base = sum((u["sim"]["adj"] if "adj" in u["sim"] else min(100.0, u["sim"]["pct"])) * u["alive"] for u in us) / w
     o["sim_pct"] = round(base, 1)
     over = [u for u in us if u["sim"]["pct"] > 100]
     nk = len(o["early"])
@@ -1402,7 +1405,10 @@ def sim_grade(o: dict, n: int) -> bool:
              f"{'s' if len(us) != 1 else ''}, against a sim of the same {o['spec']} {o['cls']} in their own gear, "
              "with the talents, consumables and class buffs they had, for the same fight length, weighted by time alive"
              + (f" ({len(over)} pull{'s' if len(over) != 1 else ''} above 100%, from damage to adds the one-boss sim cannot do, counted as 100%)" if over else "")
-             + (f"; {len(healed)} pull{'s' if len(healed) != 1 else ''} spent healing left out" if healed else ""), base]]
+             + (f"; {len(healed)} pull{'s' if len(healed) != 1 else ''} spent healing left out" if healed else "")
+             + (f". Weighed by boss ({len(adj)} of {len(us)} pulls): each pull's share divided by how much of the sim "
+                f"the top {boss_factor.TOP_N} {o['spec']} players on Warcraft Logs keep on that boss, against their "
+                f"typical boss tonight (raw share {raw:.0f})" if adj else ""), base]]
     pe = o.get("peer")
     if pe:
         # half the sim, half "players like you" on Warcraft Logs (design decision, 2026-12-16: the sim never fights a mechanic)
@@ -1705,6 +1711,13 @@ def blend_grade(o: dict, n: int, ff_max: float, raid_scale: float | None = None)
 # The scoring's version history, newest first: (version, date, what changed). Shown at the bottom of every page.
 # Add an entry whenever the scoring changes.
 VERSIONS = [
+    ("10", "17 Dec 2026", "Hard bosses count for more", [
+        "The sim is one boss standing still, so each pull is now weighed by how much of the sim the top 10 players of "
+        "the spec on Warcraft Logs keep on that boss, against their typical boss that night",
+        "An add or cleave boss (Bandalar) counts for less, a mechanic-heavy one (Gharalis, Battalion) for more; the "
+        "night's overall level stays the same",
+        "Rotation checks now follow each rogue spec's own sim (Combat no longer checked on Garrote or Preparation)",
+    ]),
     ("9", "17 Dec 2026", "Every damage spec simmed", [
         "Every damage spec WoWSims has is now simmed (Balance, Feral, Enhancement, Shadow, Fire, Combat, hunters, "
         "warlocks)",
@@ -2004,6 +2017,12 @@ def build(args) -> None:
     n_real = len([e for e in encs if e["end"] - e["start"] >= REAL_PULL])
     if not args.no_sim:
         sim_ceilings(people, night.strftime("%Y-%m-%d"), real, timeline)
+        if args.boss_factor and wcl.read_creds().get(wcl.KEYS["id"]):
+            # the sim is Patchwerk: weigh each pull by how much of the sim the top players keep on that boss (design
+            # decision, 2026-12-17), so a mechanic-heavy boss is not graded like a target dummy
+            for (c_, s_), f_ in boss_factor.apply(people, real).items():
+                print(f"boss factors {s_} {c_}: " + ", ".join(f"{next(e['boss'] for e in real if e.get('eid') == k)} "
+                                                             f"{v:.2f}" for k, v in f_.items()), file=sys.stderr)
     if args.peers and wcl.read_creds().get(wcl.KEYS["id"]):
         # off by default (design decision, 2026-12-17): Warcraft Logs lists only the top 2,000 kills of a spec per boss, and
         # most of our raiders rank below that, so only a few raiders (mostly tanks) would get the figure
@@ -2152,7 +2171,8 @@ def build(args) -> None:
                        + notes.get("how_lead", "A grade rates what one night's combat log shows, not the person. The "
                                    "log sees some roles far better than others, so read each one with that in mind."))
         parse_of = {"sim": "Damage per second while alive on every pull, as a share of what a sim of the same spec in "
-                           "their own gear does over the same length of fight. That share is the parse; the tier adds "
+                           "their own gear does over the same length of fight, weighed by how much of the sim the "
+                           "top players keep on that boss. That share is the parse; the tier adds "
                            "survival, preparation and helping the raid. Their world percentile is shown, not graded.",
                     "self": "The share of each pull spent casting, less overhealing above 30% (healing nobody "
                             "needed). That is the parse; the tier adds survival, preparation, cleansing, and the "
@@ -2255,6 +2275,8 @@ def main() -> None:
                     help="blend in the comparison with Warcraft Logs players at a similar item level (off: the top "
                          "2,000 cut-off leaves most raiders without one)")
     ap.add_argument("--no-peers", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--no-boss-factor", dest="boss_factor", action="store_false",
+                    help="grade on the raw share of the sim, not weighed by how hard each boss is (boss_factor.py)")
     ap.add_argument("--no-gear-tips", action="store_true", help="skip the trinket and weapon tips (Warcraft Logs)")
     ap.add_argument("--no-sim", action="store_true", help="don't sim ceilings; grade on world percentiles")
     ap.add_argument("--no-blend", dest="blend", action="store_false",
