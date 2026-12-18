@@ -18,8 +18,8 @@ not the same night's work. This measures the cost per boss and spec from the bes
 - A raider's pull counts as their share of their own sim (uncapped) over that factor, at most 100. The night's
   overall level stays where it was; what moves is which bosses count for more.
 
-Kills only on Warcraft Logs, so a wipe uses the factor of the same boss. A boss and spec without one keeps the raw
-share. Cached in raids/boss-factors.json (each boss's top-player shares); delete an entry to recompute it.
+Kills only: Warcraft Logs ranks kills, and a wipe may end before the part of the fight the factor measures, so a
+wipe keeps its raw share (as does a boss and spec without a factor). Cached in raids/boss-factors.json (each boss's top-player shares); delete an entry to recompute it.
 """
 from __future__ import annotations
 
@@ -100,7 +100,9 @@ def apply(people: list[dict], real: list[dict]) -> dict:
         fs_ = out.get((o["cls"], o["spec"]))
         for u in o["pulls"]:
             sim, e = u.get("sim"), real[u["i"]]
-            if sim and fs_ and e.get("eid") in fs_:
+            # kills only: the factor is measured on kills, and a wipe may end before what it measures (12-12: Well
+            # of Sorrow's top kills beat the sim 1.3x, which dragged down every raider's wipes there)
+            if sim and fs_ and e.get("kill") and e.get("eid") in fs_:
                 sim["boss_f"] = fs_[e["eid"]]
                 sim["adj"] = round(min(100.0, sim["pct"] / sim["boss_f"]), 1)
     return out

@@ -1406,7 +1406,7 @@ def sim_grade(o: dict, n: int) -> bool:
              "with the talents, consumables and class buffs they had, for the same fight length, weighted by time alive"
              + (f" ({len(over)} pull{'s' if len(over) != 1 else ''} above 100%, from damage to adds the one-boss sim cannot do, counted as 100%)" if over else "")
              + (f"; {len(healed)} pull{'s' if len(healed) != 1 else ''} spent healing left out" if healed else "")
-             + (f". Weighed by boss ({len(adj)} of {len(us)} pulls): each pull's share divided by how much of the sim "
+             + (f". Weighed by boss ({len(adj)} of {len(us)} pulls, kills only): each kill's share divided by how much of the sim "
                 f"the top {boss_factor.TOP_N} {o['spec']} players on Warcraft Logs keep on that boss, against their "
                 f"typical boss tonight (raw share {raw:.0f})" if adj else ""), base]]
     pe = o.get("peer")
@@ -1714,7 +1714,7 @@ VERSIONS = [
     ("10", "17 Dec 2026", "Hard bosses count for more", [
         "The sim is one boss standing still, so each pull is now weighed by how much of the sim the top 10 players of "
         "the spec on Warcraft Logs keep on that boss, against their typical boss that night",
-        "An add or cleave boss (Bandalar) counts for less, a mechanic-heavy one (Gharalis, Battalion) for more; the "
+        "Kills only: a wipe keeps its plain share of the sim. An add or cleave boss (Bandalar) counts for less, a mechanic-heavy one (Gharalis, Battalion) for more; the "
         "night's overall level stays the same",
         "Rotation checks now follow each rogue spec's own sim (Combat no longer checked on Garrote or Preparation)",
     ]),
