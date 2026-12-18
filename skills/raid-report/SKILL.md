@@ -145,14 +145,9 @@ Grades ask "how close did you get to your own best?" (design decision, 2026-12-1
    `spec_sim.py "First Last" "Paladin Retribution" 255`.
    When WoWSims ships a new spec, add it to `SPECS` in `spec_sim.py`; check that `build()` gives it an `encounter`
    (one without never got its fight length: Prot paladin and Prot warrior ceilings were wrong until 2026-12-16).
-<<<<<<< skills/raid-report/SKILL.md
    **Boss weighting** (`raidreport/boss_factor.py`, 2026-12-17): the sim is Patchwerk, so each pull's share is
-   divided by that boss's factor: the top 10 kills of the spec on Warcraft Logs (page 1, gear_tips.top_gear, full
-=======
-   **Boss weighting** (`raidreport/boss_factor.py`, Drew 2026-12-17): the sim is Patchwerk, so each pull's share is
    divided by that boss's factor, on kills only (wipes keep the raw share: 12-12's Well of Sorrow wipes all dropped
    when the kill-measured 1.3x was applied to them): the top 10 kills of the spec on Warcraft Logs (page 1, gear_tips.top_gear, full
->>>>>>> /tmp/claude-1000/s/531238619645/scratchpad/mf/new
    gear kept), each simmed in their own gear on the preset talents for their kill length; their median real/sim on
    the boss over the median of those across the night's bosses (at least 4). Relative on purpose: top players beat
    their own sim on most bosses (world buffs, adds), so the raw figure would just make grades harsher. 12-16: Bandalar
