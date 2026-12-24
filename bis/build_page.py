@@ -61,14 +61,52 @@ def spec_doc(path: Path) -> dict:
         slots.append({"slot": item_cards.SL.get(s["slot"], s["slot"]), "key": s["slot"], "id": s["id"],
                       "src": where(s["id"]), "boss": boss_of(s["id"]), "start": s.get("start") == s["id"],
                       "alts": alts})
+    hum = d.get("humanoid") or None
+    picked = {}
+    if hum:
+        for grp in hum.get("adopted", []) + hum.get("swaps", []):
+            for r in grp["rows"]:
+                for iid in (r.get("from"), r.get("to")):
+                    if iid:
+                        cards[iid] = item_cards.card(iid)
+        for grp in hum.get("adopted", []):
+            for r in grp["rows"]:
+                picked[r["slot"]] = grp.get("what") or "its bonus"
+    for row in slots:
+        row["hum"] = picked.get(row["key"])
     w = sorted(((WEIGHT_NAME.get(k, k), v) for k, v in d["weights"].items() if v > 0.01), key=lambda x: -x[1])
+    trink = trinket_doc(path, d)
     return {"key": path.stem, "cls": d["class"], "spec": SHORT.get(d["spec"], d["spec"]), "color": COLOR[d["class"]],
             "from": d["from"], "start": d["start_dps"], "bis": d["bis_dps"], "weights": w[:8],
-            "setups": d.get("setups"), "converged": d.get("converged", True), "slots": slots,
-            "release": d["release"], "date": d["date"], "sims": d["sims"]}
+            "setups": d.get("setups"), "hum": hum, "converged": d.get("converged", True), "slots": slots,
+            "release": d["release"], "date": d["date"], "sims": d["sims"], "trink": trink}
 
 
-specs = [spec_doc(p) for p in sorted(BIS.glob("*.json")) if p.name != "sources.json"]
+def trinket_doc(path: Path, d: dict) -> dict | None:
+    """trinkets.py's study for this spec, only if it was run on the trinkets this list now wears."""
+    tp = path.with_name("trinkets-" + path.name)
+    if not tp.exists():
+        return None
+    t = json.loads(tp.read_text())
+    worn = {s["id"] for s in d["slots"] if s["slot"].startswith("TRINKET")}
+    if set(t["bis_pair"]) != worn:
+        return None
+    singles = [x for x in t["singles"] if x["dps"] > -15][:10]
+    pairs = {}
+    for k, v in t["pairs"].items():
+        best = v["pairs"][0]
+        pairs[k] = {"bis": v["bis"], "best": best[:2], "dps": best[2]}
+    flagged = [x for x in t["singles"][:25] if x["model"] not in ("modelled", "stats only")]
+    for x in singles + flagged:
+        cards[x["id"]] = item_cards.card(x["id"])
+    for v in pairs.values():
+        for i in v["best"]:
+            cards[i] = item_cards.card(i)
+    return {"base": t["base"], "iter": t["iterations"], "singles": [{"id": x["id"], "dps": x["dps"], "model": x["model"]}
+            for x in singles], "pairs": pairs, "flagged": [{"id": x["id"], "model": x["model"]} for x in flagged]}
+
+
+specs = [spec_doc(p) for p in sorted(BIS.glob("*.json")) if p.name != "sources.json" and not p.name.startswith("trinkets-")]
 specs.sort(key=lambda s: (ORDER.index(s["cls"]), s["spec"]))
 if not specs:
     sys.exit("no lists in ~/.cache/forever-sim/bis: run bis_sim.py first")
@@ -131,7 +169,10 @@ a.itm:hover{{text-decoration:underline}}
 .alt{{display:block;margin-bottom:4px}}
 .loss{{font-size:13.5px;color:var(--dim);font-variant-numeric:tabular-nums;margin-left:4px}}
 .loss.up{{color:var(--cc)}}
+.num{{text-align:right;white-space:nowrap;color:var(--dim)}}.num.up{{color:var(--cc)}}
+h3.sub{{margin:28px 0 4px;font-family:Marcellus,serif;font-weight:400;font-size:20px}}
 .have{{font-size:13px;color:var(--dim);margin-left:6px}}
+.src.hum{{color:var(--cc)}}
 aside{{display:flex;flex-direction:column;gap:24px}}
 .panel{{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}}
 .bar{{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px;margin:6px 0}}
@@ -176,11 +217,13 @@ crafted, rep). 180-second fight against a level 63 boss with full raid buffs. Si
 <li>For each slot, the best items by weight, every item with a proc or on-use effect near the top, and (for melee
 and hunters) every weapon the class can hold are simmed in place of what is worn. The winner stays, then the next
 slot. Rings and trinkets fill two slots with two different items. Two-handers are weighed against main hand plus
-off hand. Each armor set's best 2, 3, 4... pieces are tried together, so set bonuses count.</li>
+off hand. Each set's pieces, weapons included, are tried together in every combination, so set bonuses count.</li>
 <li>Passes repeat until one changes nothing. "Next best" numbers are each alternative simmed in place of the BIS
 item with everything else BIS: the DPS you give up.</li>
 </ol>
-<p class="note">The boss has no creature type, so slayer bonuses ("+AP against Undead") count for nothing here.
+<p class="note">The boss has no creature type, so slayer bonuses ("+AP against Undead") count for nothing in the main list. Gear
+with bonuses against Humanoids is searched again on a humanoid boss: a change that costs no more than about 0.3% on
+other bosses joins the list (the bonus breaks the tie), and the rest are listed as swaps for humanoid bosses only.
 Healers and tanks are not listed: the sim cannot score how much healing a raid needs or how well a tank survives.
 Differences under about 1.5 DPS are sim noise, so those alternatives read "about even": either item is fine.</p>
 </section>
@@ -197,8 +240,8 @@ nav.innerHTML=S.map(s=>`<button id="b-${{s.key}}" style="--c:${{s.color}}" aria-
  +`<button id="b-boss" class="boss" aria-pressed="false">By boss</button>`;
 function specHtml(s){{
  const pct=((s.bis/s.start-1)*100).toFixed(0);
- const rows=s.slots.map(r=>`<tr><td class="sl">${{esc(r.slot)}}</td><td>${{itm(r.id)}}${{r.start?'<span class="have">already worn</span>':''}}<span class="src">${{esc(r.src)}}</span></td>
-  <td class="alts">${{r.alts.map(a=>`<span class="alt">${{itm(a.id)}}<span class="loss">${{Math.abs(a.loss)<1.5?'about even':a.loss.toFixed(1)}}</span><span class="src">${{esc(a.src)}}</span></span>`).join('')}}</td></tr>`).join('');
+ const rows=s.slots.map(r=>`<tr><td class="sl">${{esc(r.slot)}}</td><td>${{itm(r.id)}}${{r.start?'<span class="have">already worn</span>':''}}${{r.hum?`<span class="src hum">Picked for the humanoid bonus (${{esc(r.hum)}}): even on other bosses, more on humanoids</span>`:''}}<span class="src">${{esc(r.src)}}</span></td>
+  <td class="alts">${{r.alts.map(a=>`<span class="alt">${{itm(a.id)}}<span class="loss${{a.loss>=1.5?' up':''}}">${{Math.abs(a.loss)<1.5?'about even':(a.loss>0?'+':'')+a.loss.toFixed(1)}}</span><span class="src">${{esc(a.src)}}</span></span>`).join('')}}</td></tr>`).join('');
  const max=Math.max(...s.weights.map(w=>w[1]));
  const bars=s.weights.map(([n,v])=>`<div class="bar"><span>${{esc(n)}}</span><div><i style="width:${{(v/max*100).toFixed(0)}}%"></i></div><span>${{v.toFixed(2)}}</span></div>`).join('');
  let setup='';
@@ -207,8 +250,24 @@ function specHtml(s){{
  return `<div class="head"><div><h2><span>${{esc(s.spec)}}</span> ${{esc(s.cls)}}</h2>
   <p class="meta">Started from ${{esc(s.from)}}'s gear. ${{s.sims.toLocaleString()}} sims.${{s.converged?'':' Search stopped at its pass limit before settling: a rerun may still shift a slot.'}}</p></div>
   <div><div class="big">${{s.bis.toFixed(0)}}<small>DPS in BIS</small></div><div class="gain">${{esc(s.from)}}'s gear today: <b>${{s.start.toFixed(0)}}</b> (BIS is +${{pct}}%)</div></div></div>
-  <div class="grid"><div><table class="stack"><thead><tr><th>Slot</th><th>Best in slot</th><th>Next best (DPS given up)</th></tr></thead><tbody>${{rows}}</tbody></table></div>
-  <aside><div class="panel"><h3>Stat weights</h3>${{bars}}<p class="note">DPS per point of each stat in this BIS set.</p></div>${{setup}}</aside></div>`;
+  <div class="grid"><div><table class="stack"><thead><tr><th>Slot</th><th>Best in slot</th><th>Next best (DPS given up)</th></tr></thead><tbody>${{rows}}</tbody></table>${{trinkHtml(s)}}</div>
+  <aside><div class="panel"><h3>Stat weights</h3>${{bars}}<p class="note">DPS per point of each stat in this BIS set.</p></div>${{setup}}${{humHtml(s)}}</aside></div>`;
+}}
+function trinkHtml(s){{
+ const t=s.trink;if(!t)return '';
+ const lab={{'120s':'2-minute fight','180s':'3-minute fight','300s':'5-minute fight','180s humanoid':'3-minute humanoid boss'}};
+ const one=t.singles.map(x=>`<tr><td>${{itm(x.id)}}${{x.model==='modelled'||x.model==='stats only'?'':`<span class="src">Sim: ${{esc(x.model.toLowerCase())}}</span>`}}</td><td class="num${{x.dps>=1.5?' up':''}}">${{Math.abs(x.dps)<1.5?'about even':(x.dps>0?'+':'')+x.dps.toFixed(1)}}</td></tr>`).join('');
+ const two=Object.entries(t.pairs).map(([k,v])=>{{const g=v.dps-v.bis;return `<tr><td class="sl">${{esc(lab[k]||k)}}</td><td>${{itm(v.best[0])}} + ${{itm(v.best[1])}}</td><td class="num${{g>=1.5?' up':''}}">${{g<1.5?'the BIS pair':'+'+g.toFixed(1)}}</td></tr>`}}).join('');
+ return `<h3 class="sub">Trinkets, every one tested</h3><p class="note">Each trinket beside the other BIS trinket (${{t.iter.toLocaleString()}} iterations each); DPS against the BIS pair.</p>
+  <table class="stack"><thead><tr><th>Trinket</th><th>DPS</th></tr></thead><tbody>${{one}}</tbody></table>
+  <p class="note">Best pair from the top dozen, by fight length:</p><table class="stack"><thead><tr><th>Fight</th><th>Pair</th><th>Against BIS pair</th></tr></thead><tbody>${{two}}</tbody></table>`;
+}}
+function humHtml(s){{
+ const h=s.hum;if(!h)return '';
+ const grp=g=>g.rows.map(r=>`${{r.from?itm(r.from):'nothing'}} &rarr; ${{r.to?itm(r.to):'nothing'}}`).join('<br>');
+ const ad=(h.adopted||[]).map(g=>`<p class="note">In the list: ${{g.what?esc(g.what)+': ':''}}${{grp(g)}}<br>+${{g.humanoid_gain.toFixed(0)}} on humanoids, ${{g.typeless_cost>0?'-'+g.typeless_cost.toFixed(1):'+'+(-g.typeless_cost).toFixed(1)}} elsewhere (noise).</p>`).join('');
+ const sw=(h.swaps||[]).map(g=>`<p class="note">${{grp(g)}}<br>+${{g.humanoid_gain.toFixed(0)}} on humanoids, costs ${{g.typeless_cost.toFixed(0)}} on other bosses.</p>`).join('');
+ return `<div class="panel"><h3>Humanoid bosses</h3><p class="note" style="margin:0">Some gear adds attack power or spell damage against Humanoids. This set does <b>${{h.bis_dps.toFixed(0)}}</b> DPS on a humanoid boss${{(h.swaps||[]).length?`, <b>${{h.swap_dps.toFixed(0)}}</b> with every swap below`:''}}.</p>${{ad}}${{sw?'<p class="note"><b>Swap in for humanoid bosses only:</b></p>'+sw:''}}</div>`;
 }}
 function bossHtml(){{
  const by={{}};

@@ -103,7 +103,9 @@ PAIRS = [("FINGER_1", "FINGER_2"), ("TRINKET_1", "TRINKET_2")]
 PER_SLOT = 7         # best-by-weights candidates simmed per slot
 FX_PER_SLOT = 6      # plus this many with procs / use effects
 MIN_ILVL = 55
+LONG_CD = 30 * 60 * 1000  # ms: an on-use this slow is left out (it would be up once a night, not every boss)
 EPS = 0.15           # % DPS a swap must win by (sim noise at 1000 iterations is about 0.1 %)
+TIE = 0.3            # % DPS a humanoid-bonus change may cost on the typeless boss and still join the BIS set
 
 
 def log(*a):
@@ -129,6 +131,8 @@ class Spec:
         self.cache: dict[tuple, float] = {}
         self.melee = (cls, spec) in MELEE
         self.stats = PHYS_STATS if self.melee else CASTER_STATS
+        self.seconds = SECONDS       # fight length; the trinket study changes it
+        self.mob: str | None = None  # the boss's creature type: None, or "humanoid" for the humanoid-boss check
         self.freeze = False  # True: measure every candidate against the gear, change nothing (the alternatives)
 
     # ------------------------------------------------------------ sim
@@ -139,10 +143,12 @@ class Spec:
         if self.cls == "Rogue":
             if "OFF_HAND" not in gear or not gear["OFF_HAND"]:
                 raise ValueError("a rogue needs two weapons")
-            s = ss.rogue_siml(self.data, ch, self.spec, SECONDS, iterations)
+            s = ss.rogue_siml(self.data, ch, self.spec, self.seconds, iterations)
         else:
-            s = ss.build(self.data, ch, self.cls, self.spec, SECONDS, iterations)
+            s = ss.build(self.data, ch, self.cls, self.spec, self.seconds, iterations)
         s = re.sub(r"(?m)^\s*mob_type=\w+,\n", "", s)  # a boss of no creature type: slayer stats count for nothing
+        if self.mob:
+            s = re.sub(r"(?m)^(\s*)level=63,", rf"\1level=63,\n\1mob_type={self.mob},", s, count=1)
         if bonus:  # inside the gear section, which is not always the last one (the rogue setup ends with others)
             i = s.index("\ngear:\n") + len("\ngear:\n")
             j = s.find("\n\n", i)
@@ -151,7 +157,8 @@ class Spec:
         return s
 
     def dps(self, gear: dict, iterations: int = ITER, bonus: str | None = None) -> float:
-        key = (tuple(sorted((s, g["id"], g.get("enchant")) for s, g in gear.items() if g)), iterations, bonus)
+        key = (tuple(sorted((s, g["id"], g.get("enchant")) for s, g in gear.items() if g)), iterations, bonus,
+               self.mob, self.seconds)
         with self._lock:
             if key in self.cache:
                 return self.cache[key]
@@ -188,6 +195,8 @@ class Spec:
         al = it.get("classAllowlist")
         if al and CLASS_ID[self.cls] not in al:
             return False
+        if any((fx.get("onUse") or {}).get("cooldownMs", 0) >= LONG_CD for fx in it.get("itemEffects") or []):
+            return False  # Arcanite Dragonling and kin: one use an hour is not there for every boss
         if it["id"] not in self.data.item_name and it["id"] not in self.data.patched:
             return False  # the sim's own name list lacks it: gear_row would write raw JSON the sim may refuse
         t = it.get("type")
@@ -239,9 +248,11 @@ class Spec:
     def shortlist(self, items: list[dict], w: dict, worn: list[int], weapons: bool) -> list[int]:
         if weapons and self.melee:
             return [it["id"] for it in items]  # every weapon: weights value weapon damage poorly
+        if items and all(it.get("type") == 12 for it in items):
+            return [it["id"] for it in items if it["id"] not in worn]  # every trinket: a proc may carry no stats
         ranked = sorted(items, key=lambda it: -self.score(it, w))
         pick = [it["id"] for it in ranked[:PER_SLOT]]
-        pick += [it["id"] for it in ranked[:60] if it.get("itemEffects")][:FX_PER_SLOT]
+        pick += [it["id"] for it in ranked if it.get("itemEffects")][:FX_PER_SLOT]
         return [i for i in dict.fromkeys(pick) if i not in worn]
 
     def with_item(self, gear: dict, slot: str, iid: int | None) -> dict:
@@ -341,34 +352,55 @@ class Spec:
         sp = it.get("weaponSpeed") or 0
         return (so.get("weaponDamageMin", 0) + so.get("weaponDamageMax", 0)) / 2 / sp if sp and self.melee else 0
 
-    def sets(self, gear: dict, pool: dict, w: dict) -> dict:
-        """Each armor set's best 2, 3, ... pieces worn together, against the current gear."""
+    def set_slots(self, it: dict) -> list[str]:
+        t = it.get("type")
+        if t == 13:
+            ht = it.get("handType")
+            return {1: ["MAIN_HAND"], 4: ["MAIN_HAND"], 3: ["OFF_HAND"]}.get(
+                ht, ["MAIN_HAND", "OFF_HAND"] if self.cls in DUAL_WIELD else ["MAIN_HAND"])
+        return [{11: "FINGER_1", 12: "TRINKET_1"}.get(t) or next(s for s, x in SLOT_TYPE.items() if x == t)]
+
+    def sets(self, gear: dict, pool: dict, w: dict, only: set[str] | None = None) -> dict:
+        """Each set's pieces worn together, weapons included (Eskhandar's off-hand claw makes its 3-piece with the
+        neck and back: until 2026-12-24 weapons were left out and that bonus was never tried). A set of up to five
+        slots tries every combination of two or more pieces; a bigger one its best 2, 3, ... by weights."""
+        import itertools
         by_set: dict[str, list[dict]] = {}
-        for grp, items in pool.items():
-            if grp in ("MH", "OH", "TWO"):
-                continue
+        seen_ids: set[int] = set()
+        for items in pool.values():
             for it in items:
-                if it.get("setName"):
-                    by_set.setdefault(it["setName"], []).append(it)
+                n = it.get("setName")
+                if n and (only is None or n in only) and it["id"] not in seen_ids:
+                    seen_ids.add(it["id"])
+                    by_set.setdefault(n, []).append(it)
         base = self.dps(gear)
         best = (base, gear, None)
         for name, items in by_set.items():
             slots: dict[str, dict] = {}
             for it in items:
-                sl = {11: "FINGER_1", 12: "TRINKET_1"}.get(it["type"]) or \
-                    next(s for s, x in SLOT_TYPE.items() if x == it["type"])
-                if sl not in slots or self.score(it, w) > self.score(slots[sl], w):
-                    slots[sl] = it
-            if len(slots) < 2:
+                for sl in self.set_slots(it):
+                    if sl not in slots or self.score(it, w) + self._wdps(it["id"]) * 3 > \
+                            self.score(slots[sl], w) + self._wdps(slots[sl]["id"]) * 3:
+                        slots[sl] = it
+            if len({it["id"] for it in slots.values()}) < 2:
                 continue
             worn = {g["id"] for g in gear.values() if g}
             order = sorted(slots.items(), key=lambda kv: (kv[1]["id"] not in worn, -self.score(kv[1], w)))
+            if len(order) <= 5:
+                combos = [c for k in range(2, len(order) + 1) for c in itertools.combinations(order, k)]
+            else:
+                combos = [tuple(order[:k]) for k in range(2, len(order) + 1)]
             trials = []
-            for k in range(2, len(order) + 1):
+            for combo in combos:
+                ids = [it["id"] for _, it in combo]
+                if len(set(ids)) < len(ids):
+                    continue
                 g = gear
-                for sl, it in order[:k]:
+                for sl, it in sorted(combo, key=lambda kv: kv[0] != "MAIN_HAND"):  # a two-hander first, then the rest
                     g = self.with_item(g, sl, it["id"])
-                trials.append((k, g))
+                if self.cls == "Rogue" and not g.get("OFF_HAND"):
+                    continue
+                trials.append((len(combo), g))
             got = self.many([g for _, g in trials])
             for (k, g), v in zip(trials, got):
                 if v is not None and v > best[0] * (1 + EPS / 100):
@@ -376,6 +408,84 @@ class Spec:
         if best[2]:
             log(f"    set: {best[2]} ({best[0] - base:+.1f} DPS)")
         return best[1]
+
+    def humanoid(self, gear: dict, pool: dict, w: dict) -> tuple[dict, dict | None]:
+        """Gear with bonuses against Humanoids (Eskhandar's Collar and Pelt), which the typeless boss values at
+        nothing. Searched again on a humanoid boss: a change that costs at most TIE % on the typeless boss and
+        better on humanoids goes into the BIS set (the tie is broken by the bonus); one that costs DPS elsewhere is
+        listed as a swap for humanoid bosses only."""
+        def has_hum(it):
+            rows = it.get("scalingOptions", {}).get("0", {}).get("mobTypeStats") or []
+            return any(6 in r.get("mobTypes", []) and fs.item_patches.row_stats(r) for r in rows)
+        hum = {grp: [it for it in items if has_hum(it)] for grp, items in pool.items()}
+        hum = {k: v for k, v in hum.items() if v}
+        hum_sets = {it["setName"] for items in hum.values() for it in items if it.get("setName")}
+        if not hum:
+            return gear, None
+        self.mob = "humanoid"
+        try:
+            g = gear
+            for grp, items in hum.items():
+                ids = [it["id"] for it in items]
+                if grp in ("FINGER", "TRINKET"):
+                    a, b = PAIRS[0] if grp == "FINGER" else PAIRS[1]
+                    g = self.best_pair(g, (a, b), ids, {})
+                elif grp == "TWO" or grp == "MH":
+                    g = self.best_in_slot(g, "MAIN_HAND", [i for i in ids if not self._clash(g, "OFF_HAND", i)], {})
+                elif grp == "OH":
+                    if self.data.items.get(g.get("MAIN_HAND", {}).get("id"), {}).get("handType") != 4:
+                        g = self.best_in_slot(g, "OFF_HAND", [i for i in ids if not self._clash(g, "MAIN_HAND", i)],
+                                              {})
+                else:
+                    g = self.best_in_slot(g, grp, ids, {})
+            if hum_sets:
+                g = self.sets(g, pool, w, hum_sets)
+            hum_old = self.dps(gear, FINAL_ITER)
+            # each change judged alone (a set's pieces together): one that costs nothing on the typeless boss joins
+            # the BIS set, the rest are humanoid-only swaps
+            changed = [sl for sl in fs.SLOTS if gear.get(sl) != g.get(sl)]
+            set_of = {sl: self.data.items[g[sl]["id"]].get("setName") for sl in changed if g.get(sl)}
+            groups: dict[str, list[str]] = {}
+            for sl in changed:
+                groups.setdefault(set_of.get(sl) if set_of.get(sl) in hum_sets else sl, []).append(sl)
+
+            def apply(base, slots):
+                out = dict(base)
+                for sl in slots:
+                    if g.get(sl):
+                        out[sl] = g[sl]
+                    else:
+                        out.pop(sl, None)
+                return out
+            hum_gain = {k: self.dps(apply(gear, sls), FINAL_ITER) - hum_old for k, sls in groups.items()}
+        finally:
+            self.mob = None
+        if not changed:
+            return gear, {"bis_dps": round(hum_old, 1), "swaps": [], "adopted": []}
+        plain_old = self.dps(gear, FINAL_ITER)
+        keep, adopted, swaps = gear, [], []
+        for k, sls in groups.items():
+            if hum_gain[k] <= hum_old * EPS / 100:
+                continue
+            cost = plain_old - self.dps(apply(gear, sls), FINAL_ITER)
+            rows = [{"slot": sl, "from": (gear.get(sl) or {}).get("id"), "to": (g.get(sl) or {}).get("id")}
+                    for sl in sls]
+            entry = {"what": k if k in hum_sets else None, "rows": rows, "humanoid_gain": round(hum_gain[k], 1),
+                     "typeless_cost": round(cost, 1)}
+            if cost <= plain_old * TIE / 100:
+                keep = apply(keep, sls)
+                adopted.append(entry)
+                log(f"  humanoid: adopted {k} ({-cost:+.1f} typeless, {hum_gain[k]:+.1f} on humanoids)")
+            else:
+                swaps.append(entry)
+                log(f"  humanoid: swap {k} on humanoid bosses only ({hum_gain[k]:+.1f}, costs {cost:.1f} elsewhere)")
+        self.mob = "humanoid"
+        try:
+            hum_keep, hum_all = self.dps(keep, FINAL_ITER), self.dps(g, FINAL_ITER)
+        finally:
+            self.mob = None
+        return keep, {"bis_dps": round(hum_keep, 1), "swap_dps": round(hum_all, 1), "adopted": adopted,
+                      "swaps": swaps}
 
     def name(self, g) -> str:
         if not g:
@@ -431,10 +541,12 @@ class Spec:
                 break
         else:
             converged = False
+        gear, hum = self.humanoid(gear, pool, w)
         final = self.dps(gear, FINAL_ITER)
         w, record = self.alternatives(gear, pool)
         doc = self.report(gear, start, final, w, record, pool)
         doc["converged"] = converged
+        doc["humanoid"] = hum
         return doc
 
     def refresh(self, doc: dict) -> dict:
@@ -461,7 +573,7 @@ class Spec:
             gear = self.with_item(gear, slot, iid)
             bis = self.dps(gear, FINAL_ITER)
         new = self.report(gear, doc["start_dps"], bis, w, record, pool)
-        new.update({k: doc[k] for k in ("setups", "converged", "date") if k in doc})
+        new.update({k: doc[k] for k in ("setups", "converged", "date", "humanoid") if k in doc})
         new["sims"] = doc.get("sims", 0) + self.n_sims
         return new
 
