@@ -255,9 +255,10 @@ function specHtml(s){{
 }}
 function trinkHtml(s){{
  const t=s.trink;if(!t)return '';
+ const bis=new Set(s.slots.filter(r=>r.key.startsWith('TRINKET')).map(r=>r.id));
  const lab={{'120s':'2-minute fight','180s':'3-minute fight','300s':'5-minute fight','180s humanoid':'3-minute humanoid boss'}};
  const one=t.singles.map(x=>`<tr><td>${{itm(x.id)}}${{x.model==='modelled'||x.model==='stats only'?'':`<span class="src">Sim: ${{esc(x.model.toLowerCase())}}</span>`}}</td><td class="num${{x.dps>=1.5?' up':''}}">${{Math.abs(x.dps)<1.5?'about even':(x.dps>0?'+':'')+x.dps.toFixed(1)}}</td></tr>`).join('');
- const two=Object.entries(t.pairs).map(([k,v])=>{{const g=v.dps-v.bis;return `<tr><td class="sl">${{esc(lab[k]||k)}}</td><td>${{itm(v.best[0])}} + ${{itm(v.best[1])}}</td><td class="num${{g>=1.5?' up':''}}">${{g<1.5?'the BIS pair':'+'+g.toFixed(1)}}</td></tr>`}}).join('');
+ const two=Object.entries(t.pairs).map(([k,v])=>{{const g=v.dps-v.bis;return `<tr><td class="sl">${{esc(lab[k]||k)}}</td><td>${{itm(v.best[0])}} + ${{itm(v.best[1])}}</td><td class="num${{g>=1.5?' up':''}}">${{g>=1.5?'+'+g.toFixed(1):(v.best.every(i=>bis.has(i))?'the BIS pair':'about even')}}</td></tr>`}}).join('');
  return `<h3 class="sub">Trinkets, every one tested</h3><p class="note">Each trinket beside the other BIS trinket (${{t.iter.toLocaleString()}} iterations each); DPS against the BIS pair.</p>
   <table class="stack"><thead><tr><th>Trinket</th><th>DPS</th></tr></thead><tbody>${{one}}</tbody></table>
   <p class="note">Best pair from the top dozen, by fight length:</p><table class="stack"><thead><tr><th>Fight</th><th>Pair</th><th>Against BIS pair</th></tr></thead><tbody>${{two}}</tbody></table>`;

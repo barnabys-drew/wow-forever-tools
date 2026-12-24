@@ -156,7 +156,20 @@ class Spec:
             s = s[:j] + f"\n  bonus_stats(stats({bonus}))" + s[j:]
         return s
 
-    def dps(self, gear: dict, iterations: int = ITER, bonus: str | None = None) -> float:
+    def legal(self, gear: dict) -> bool:
+        """The sim accepts an off hand beside a two-hander, and an off-hand weapon on a class that cannot dual wield,
+        and counts its stats and set bonus (2026-12-24: Eskhandar's Left Claw beside a two-hander for Feral, Enhancement
+        and Marksmanship). The game allows neither."""
+        oh = self.data.items.get((gear.get("OFF_HAND") or {}).get("id"))
+        if not oh:
+            return True
+        if self.data.items.get((gear.get("MAIN_HAND") or {}).get("id"), {}).get("handType") == 4:
+            return False
+        return oh.get("type") != 13 or oh.get("weaponType") in (OFFHAND, SHIELD) or self.cls in DUAL_WIELD
+
+    def dps(self, gear: dict, iterations: int = ITER, bonus: str | None = None) -> float | None:
+        if not self.legal(gear):
+            return None
         key = (tuple(sorted((s, g["id"], g.get("enchant")) for s, g in gear.items() if g)), iterations, bonus,
                self.mob, self.seconds)
         with self._lock:
@@ -238,7 +251,7 @@ class Spec:
                     continue
                 if ht in (1, 2):
                     out.setdefault("MH", []).append(it)
-                if ht == 3 or (ht == 2 and self.cls in DUAL_WIELD):
+                if (ht == 3 and (wt in (OFFHAND, SHIELD) or self.cls in DUAL_WIELD)) or (ht == 2 and self.cls in DUAL_WIELD):
                     out.setdefault("OH", []).append(it)
             else:
                 out.setdefault({11: "FINGER", 12: "TRINKET"}.get(t, next(s for s, x in SLOT_TYPE.items() if x == t)),
@@ -276,6 +289,8 @@ class Spec:
     def best_in_slot(self, gear: dict, slot: str, cands: list[int], record: dict) -> dict:
         """Sim every candidate in that slot; keep the best if it wins by EPS. record[slot] gets every result."""
         base = self.dps(gear)
+        if base is None:
+            base = 0.0  # the gear as it stands is not wearable (an off hand beside a two-hander): any legal pick wins
         gears = [self.with_item(gear, slot, i) for i in cands]
         got = self.many(gears)
         res = [(v, i) for v, i in zip(got, cands) if v is not None]
@@ -318,7 +333,7 @@ class Spec:
                     two, key=lambda i: self.score(self.data.items[i], w) + self._wdps(i) * 3))
             rec_two: dict = {}
             g_two = self.best_in_slot(g_two, "MAIN_HAND", two, rec_two)
-            setups.append((self.dps(g_two), g_two, rec_two))
+            setups.append((self.dps(g_two) or 0.0, g_two, rec_two))
         # one-hand + off-hand setup
         if mh and (oh or self.cls != "Rogue"):
             g_one = gear
@@ -334,7 +349,7 @@ class Spec:
                 if oh:
                     g_one = self.best_in_slot(g_one, "OFF_HAND", [i for i in oh if not self._clash(g_one, "MAIN_HAND", i)],
                                            rec_one)
-            setups.append((self.dps(g_one), g_one, rec_one))
+            setups.append((self.dps(g_one) or 0.0, g_one, rec_one))
         if not setups:
             return gear
         v, g, r = max(setups, key=lambda x: x[0])
