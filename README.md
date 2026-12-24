@@ -30,6 +30,7 @@ are the operating manuals the agent follows), but every script is a plain Python
 | Fight history | Every boss pull and PvP fight across nights, with trends; hourly user timer `forever-fights.timer` | `scripts/fight_history.py` |
 | Loot watch | Sims new and existing items, every weapon included, and rebuilds the cheat sheet | `scripts/loot_scan.py`, `scripts/loot_watch.sh`, `cheatsheet/build_page.py` |
 | Raid report card | One raid night -> S to D tier page with every raider's Armory model, per-role grading notes | `raidreport/raid_report.py` |
+| Raid BIS lists | Our own best-in-slot set for every damage spec in the raid, found by simming every wearable item slot by slot (sets and weapon setups included), with each slot's next-best items and a who-wants-each-drop view | `bis/bis_sim.py`, `bis/build_page.py` |
 
 Config lives outside the repo in `~/.config/forever-sim/` (character name, log folder, optional webhook in
 `notify.env`); caches, sims and generated pages in `~/.cache/forever-sim/`.

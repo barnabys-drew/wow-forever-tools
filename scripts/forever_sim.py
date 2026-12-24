@@ -392,8 +392,18 @@ class Data:
             for m in re.finditer(r"export const (TALENTS_\w+) = \{\s*name: '([^']*)',\s*data: SavedTalents\.create\(\{\s*talentsString: '([^']*)'", src)
         }
         builds = []
-        for m in re.finditer(r"makePresetBuild\('([^']+)', \{\s*talents: (\w+),\s*rotation: (\w+),\s*gear: (\w+)", src):
-            name, tal, rot, gear = m.groups()
+        # Until v1.0.104 a build was makePresetBuild('Subtlety Death Mark', {talents, rotation, gear}); since v1.0.109
+        # it is makePresetBuild('Pre-raid' or 'BiS', {group: 'Subtlety Death Mark', talents, ...}), one of each per
+        # group, and some groups were renamed. The pre-raid one of each group keeps the old build name.
+        renamed = {"Mutilate": "Asn Muti", "Combat Sinister Strike": "Combat SS", "Combat Backstab": "Combat BS"}
+        seen = set()
+        for m in re.finditer(r"makePresetBuild\('([^']+)', \{\s*(?:group: '([^']+)',\s*)?talents: (\w+),\s*"
+                             r"rotation: (\w+),\s*gear: (\w+)", src):
+            label, group, tal, rot, gear = m.groups()
+            name = renamed.get(group, group) if group else label
+            if name in seen:
+                continue
+            seen.add(name)
             builds.append({
                 "name": name,
                 "talents": talents[tal],
@@ -484,8 +494,8 @@ def _item_stats(it: dict, mob: int) -> dict[int, float]:
     out = {int(k): v for k, v in (so.get("stats") or {}).items()}
     for row in so.get("mobTypeStats") or []:
         if mob in row.get("mobTypes", []):
-            for k, v in row["stats"].items():
-                out[int(k)] = out.get(int(k), 0) + v
+            for k, v in item_patches.row_stats(row).items():
+                out[k] = out.get(k, 0) + v
     return out
 
 

@@ -92,6 +92,27 @@ def load() -> dict[int, dict]:
     return {int(k): v for k, v in json.loads(PATCH_FILE.read_text())["items"].items()}
 
 
+def row_stats(row: dict) -> dict[int, float]:
+    """A mobTypeStats row's stats as {stat index: value}. Until v1.0.104 a row held {"stats": {"5": 33}}; since
+    v1.0.109 it holds {"unitStats": {"stats": [0, 0, 0, 0, 0, 33]}}, a list indexed by stat."""
+    if "unitStats" in row:
+        return {i: v for i, v in enumerate(row["unitStats"].get("stats") or []) if v}
+    return {int(k): v for k, v in (row.get("stats") or {}).items() if v}
+
+
+def set_row_stat(row: dict, k: int, v: float) -> None:
+    if "unitStats" in row:
+        arr = row["unitStats"].setdefault("stats", [])
+        arr.extend([0] * (k + 1 - len(arr)))
+        arr[k] = v or 0
+    else:
+        st = row.setdefault("stats", {})
+        if v:
+            st[str(k)] = v
+        else:
+            st.pop(str(k), None)
+
+
 def patched(it: dict, p: dict) -> dict:
     """A copy of a db.json item with the patch's values written over it."""
     it = json.loads(json.dumps(it))
@@ -111,14 +132,11 @@ def patched(it: dict, p: dict) -> dict:
         rows = so.setdefault("mobTypeStats", [])
         row = next((r for r in rows if r.get("mobTypes") == [int(mob)]), None)
         if row is None:
-            row = {"mobTypes": [int(mob)], "stats": {}}
+            row = {"mobTypes": [int(mob)], "unitStats": {"stats": []}}  # the v1.0.109+ shape
             rows.append(row)
         for k, v in st.items():
-            if v:
-                row["stats"][k] = v
-            else:
-                row["stats"].pop(k, None)
-        if not row["stats"]:
+            set_row_stat(row, int(k), v)
+        if not row_stats(row):
             rows.remove(row)
     if not so.get("mobTypeStats"):
         so.pop("mobTypeStats", None)
