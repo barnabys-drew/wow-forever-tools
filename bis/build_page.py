@@ -18,6 +18,9 @@ import loot_scan  # noqa: E402
 import sources  # noqa: E402
 
 BIS = Path.home() / ".cache/forever-sim/bis"
+# Link back to the guild hub page; its URL is kept out of the repo, in BIS/home-url.txt.
+HOME_URL = (BIS / "home-url.txt").read_text().strip() if (BIS / "home-url.txt").exists() else ""
+HOME_LINK = f'<a class="home" href="{html.escape(HOME_URL)}">&larr; Guild home</a>\n' if HOME_URL else ""
 OUT = BIS / "site" / "index.html"
 COLOR = {"Warrior": "#c69b6d", "Paladin": "#f48cba", "Hunter": "#aad372", "Rogue": "#fff468", "Priest": "#f2f2f2",
          "Shaman": "#2b8cff", "Mage": "#3fc7eb", "Warlock": "#8788ee", "Druid": "#ff7c0a"}
@@ -139,6 +142,7 @@ h1{{font-size:clamp(34px,5vw,52px)}}
 h2{{font-size:clamp(26px,3.4vw,38px)}}
 h3{{font-size:21px;margin:0 0 10px}}
 .lede{{max-width:70ch;margin:12px 0 0}}
+.home{{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:none;font-size:15px;margin-bottom:6px}}.home:hover,.home:focus-visible{{color:var(--ink);text-decoration:underline}}
 .meta{{color:var(--dim);font-size:14px;margin-top:8px}}
 nav{{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}}
 nav button{{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);
@@ -201,7 +205,7 @@ aside{{display:flex;flex-direction:column;gap:24px}}
 </head>
 <body>
 <header class="band">
-<h1>Raid BIS lists</h1>
+{HOME_LINK}<h1>Raid BIS lists</h1>
 <p class="lede">Best in slot for every damage spec in the raid, worked out by simming every item each class can wear,
 one slot at a time, until nothing beats the set. Not copied from anyone's preset list.</p>
 <p class="meta">WoWSims Forever {html.escape(release)}, content phase 1 (Hyjal Summit, Barrow Deeps, Onyxia, dungeons,
